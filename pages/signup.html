@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+<meta name="theme-color" content="#06080f">
+<meta name="description" content="Join DastyabPlus.pk in less than a minute.">
+<title>Create account — DastyabPlus.pk</title>
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/auth.css">
+<link rel="stylesheet" href="../css/forms.css">
+<link rel="stylesheet" href="../css/modals.css">
+<link rel="stylesheet" href="../css/overlays.css">
+<link rel="stylesheet" href="../css/chatbot.css">
+</head>
+<body>
+
+<div id="toastStack" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<div id="signupScreen" class="screen">
+  <div class="auth-stage"><div class="auth-shell">
+    <aside class="auth-brand"><div>
+      <div class="auth-brand-logo">DastyabPlus.pk</div>
+      <h1>Join the<br><span>service revolution.</span></h1>
+      <p class="sub">One account for everything. Book trusted local pros in seconds — and when you are ready to earn, become a service provider from inside the app.</p>
+      <ul class="auth-features">
+        <li><i class="fas fa-user-plus"></i> Free sign up — no credit card required</li>
+        <li><i class="fas fa-magnifying-glass"></i> Find and book trusted local pros</li>
+        <li><i class="fas fa-store"></i> Become a service provider any time</li>
+        <li><i class="fas fa-list"></i> Pick from 2000+ local services</li>
+      </ul>
+    </div>
+    <div class="auth-stats">
+      <div><span class="num">30s</span><span class="lbl">Signup</span></div>
+      <div><span class="num">1</span><span class="lbl">Account</span></div>
+      <div><span class="num">Free</span><span class="lbl">Forever</span></div>
+    </div></aside>
+    <main class="auth-form-wrap">
+      <div class="auth-top"><a class="auth-back" href="../index.html"><i class="fas fa-arrow-left"></i> Home</a><div class="auth-switch"><a href="login.html">Log in</a><a href="signup.html" class="on" aria-current="page">Join Free</a></div></div>
+      <div id="authNotice" class="auth-notice" role="status" style="display:none"></div>
+      <div class="auth-form-head"><h2>Create account</h2><p>Join DastyabPlus in less than a minute.</p></div>
+      <div class="auth-field">
+        <input id="signupName" placeholder=" " maxlength="30" autocomplete="username" autocapitalize="words" spellcheck="false" inputmode="text">
+        <label for="signupName">User name</label><i class="fas fa-user field-icon"></i>
+      </div>
+      <div class="field-hint" id="nameHint" aria-live="polite"></div>
+      <div class="auth-field">
+        <input id="signupEmail" type="text" placeholder=" " maxlength="100" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false">
+        <label for="signupEmail">Email address</label><i class="fas fa-envelope field-icon"></i>
+      </div>
+      <div class="field-hint" id="emailHint" aria-live="polite"></div>
+      <div class="auth-field">
+        <input id="signupMobile" type="tel" placeholder=" " maxlength="11" autocomplete="tel-national" inputmode="numeric">
+        <label for="signupMobile">Mobile number</label><i class="fas fa-phone field-icon"></i>
+      </div>
+      <div class="field-hint" id="mobileHint" aria-live="polite"></div>
+      <div class="auth-field">
+        <input id="signupPass" type="password" placeholder=" " maxlength="72" autocomplete="new-password">
+        <label for="signupPass">Password</label><i class="fas fa-eye field-icon" role="button" tabindex="0" aria-label="Show or hide password" onclick="window.togglePass('signupPass', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.togglePass('signupPass', this)}"></i>
+      </div>
+      <div class="field-hint" id="passHint" aria-live="polite"></div>
+      <div class="auth-field">
+        <input id="signupPass2" type="password" placeholder=" " maxlength="72" autocomplete="new-password">
+        <label for="signupPass2">Confirm password</label><i class="fas fa-eye field-icon" role="button" tabindex="0" aria-label="Show or hide password" onclick="window.togglePass('signupPass2', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.togglePass('signupPass2', this)}"></i>
+      </div>
+      <div class="field-hint" id="pass2Hint" aria-live="polite"></div>
+      <div id="signupError" class="auth-error" role="alert"></div>
+      <button id="signupBtn" class="primary auth-btn" onclick="window.signupUser()"><i class="fas fa-user-plus"></i> Create Account</button>
+      <div class="auth-divider">or continue with</div>
+      <div class="auth-social">
+        <button type="button" onclick="window.socialLogin('Google')"><i class="fab fa-google" style="color:#ea4335"></i> Google</button>
+        <button type="button" onclick="window.socialLogin('Facebook')"><i class="fab fa-facebook-f" style="color:#1877f2"></i> Facebook</button>
+      </div>
+      <div class="auth-foot">Already have an account? <a href="login.html">Sign in</a></div>
+    </main>
+  </div></div>
+</div>
+
+<div id="oauthModal" class="oauth-modal"><div class="oauth-box">
+  <div class="oauth-spinner"></div><h4 id="oauthTitle">Signing you in…</h4><p id="oauthText">Securing your session</p>
+</div></div>
+
+<script src="../js/shared/storage.js"></script>
+<script src="../js/shared/data.js"></script>
+<script src="../js/shared/state.js"></script>
+<script src="../js/shared/api.js"></script>
+<script src="../js/shared/utils.js"></script>
+<script src="../js/shared/validation.js"></script>
+<script src="../js/auth/common.js"></script>
+<script src="../js/auth/social.js"></script>
+<script src="../js/auth/signup.js"></script>
+</body>
+</html>

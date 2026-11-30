@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+<meta name="theme-color" content="#06080f">
+<meta name="description" content="Reset your DastyabPlus.pk password.">
+<title>Forgot password — DastyabPlus.pk</title>
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/auth.css">
+<link rel="stylesheet" href="../css/forms.css">
+<link rel="stylesheet" href="../css/modals.css">
+<link rel="stylesheet" href="../css/overlays.css">
+<link rel="stylesheet" href="../css/chatbot.css">
+</head>
+<body>
+
+<div id="toastStack" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<div id="forgotScreen" class="screen">
+  <div class="auth-stage"><div class="auth-shell">
+    <aside class="auth-brand"><div>
+      <div class="auth-brand-logo">DastyabPlus.pk</div>
+      <h1>Reset your<br><span>password.</span></h1>
+      <p class="sub">Enter the email linked to your account and we'll send a secure reset link.</p>
+      <ul class="auth-features">
+        <li><i class="fas fa-shield-halved"></i> Secure encrypted link</li>
+        <li><i class="fas fa-clock"></i> Link valid for 30 minutes</li>
+        <li><i class="fas fa-lock"></i> End-to-end encrypted</li>
+      </ul>
+    </div>
+    <div class="auth-stats"><div><span class="num">24/7</span><span class="lbl">Support</span></div><div><span class="num">100%</span><span class="lbl">Secure</span></div></div></aside>
+    <main class="auth-form-wrap">
+      <div class="auth-form-head"><h2>Forgot password?</h2><p>No problem — we'll help you get back in.</p></div>
+      <div class="auth-field"><input id="forgotEmail" type="email" placeholder=" " autocomplete="email" inputmode="email"><label for="forgotEmail">Email address</label><i class="fas fa-envelope field-icon"></i></div>
+      <div id="forgotMsg" style="color:var(--success);font-size:12px;margin-top:8px;min-height:16px;"></div>
+      <button class="primary auth-btn" onclick="window.sendResetLink()"><i class="fas fa-paper-plane"></i> Send Reset Link</button>
+      <div class="auth-foot">Remember it? <a href="login.html">Back to sign in</a></div>
+    </main>
+  </div></div>
+</div>
+
+<script src="../js/shared/storage.js"></script>
+<script src="../js/shared/data.js"></script>
+<script src="../js/shared/state.js"></script>
+<script src="../js/shared/city-picker.js"></script>
+<script src="../js/shared/api.js"></script>
+<script src="../js/shared/utils.js"></script>
+<script src="../js/shared/validation.js"></script>
+<script src="../js/auth/common.js"></script>
+<script src="../js/auth/forgot.js"></script>
+</body>
+</html>

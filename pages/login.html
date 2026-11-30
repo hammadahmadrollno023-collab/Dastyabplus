@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+<meta name="theme-color" content="#06080f">
+<meta name="description" content="Sign in to DastyabPlus.pk to manage your bookings and services.">
+<title>Sign in — DastyabPlus.pk</title>
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/auth.css">
+<link rel="stylesheet" href="../css/forms.css">
+<link rel="stylesheet" href="../css/modals.css">
+<link rel="stylesheet" href="../css/overlays.css">
+<link rel="stylesheet" href="../css/chatbot.css">
+</head>
+<body>
+
+<div id="toastStack" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<div id="loginScreen" class="screen">
+  <div class="auth-stage"><div class="auth-shell">
+    <aside class="auth-brand"><div>
+      <div class="auth-brand-logo">DastyabPlus.pk</div>
+      <h1>Every service,<br><span>one tap away.</span></h1>
+      <p class="sub">Pakistan's most trusted platform to book trusted local pros across 2000+ local services — right at your doorstep.</p>
+      <ul class="auth-features">
+        <li><i class="fas fa-shield-halved"></i> Providers submit CNIC details to join</li>
+        <li><i class="fas fa-bolt"></i> Instant booking &amp; confirmation</li>
+        <li><i class="fas fa-map-location-dot"></i> 250+ cities across Pakistan</li>
+        <li><i class="fas fa-store"></i> Providers list their gig instantly</li>
+      </ul>
+    </div>
+    <div class="auth-stats">
+      <div><span class="num">2000+</span><span class="lbl">Services</span></div>
+      <div><span class="num">250+</span><span class="lbl">Cities</span></div>
+      <div><span class="num">4.9★</span><span class="lbl">Rating</span></div>
+    </div></aside>
+    <main class="auth-form-wrap">
+      <div class="auth-top"><a class="auth-back" href="../index.html"><i class="fas fa-arrow-left"></i> Home</a><div class="auth-switch"><a href="login.html" class="on" aria-current="page">Log in</a><a href="signup.html">Join Free</a></div></div>
+      <div id="authNotice" class="auth-notice" role="status" style="display:none"></div>
+      <div class="auth-form-head"><h2>Welcome back</h2><p>Sign in to manage your bookings and services.</p></div>
+      <div class="auth-field"><input id="loginEmail" type="email" placeholder=" " autocomplete="email" inputmode="email"><label for="loginEmail">Email address</label><i class="fas fa-envelope field-icon"></i></div>
+      <div class="auth-field"><input id="loginPass" type="password" placeholder=" " autocomplete="current-password"><label for="loginPass">Password</label><i class="fas fa-eye field-icon" onclick="window.togglePass('loginPass', this)"></i></div>
+      <div class="auth-row"><label class="auth-check"><input type="checkbox" id="rememberMe" checked> Remember me</label><a class="forgot-link" href="forgot.html">Forgot password?</a></div>
+      <div id="loginError" class="auth-error"></div>
+      <button type="button" class="primary auth-btn" onclick="window.loginUser()"><i class="fas fa-right-to-bracket"></i> Sign In</button>
+      <div class="auth-divider">or continue with</div>
+      <div class="auth-social">
+        <button type="button" onclick="window.socialLogin('Google')"><i class="fab fa-google" style="color:#ea4335"></i> Google</button>
+        <button type="button" onclick="window.socialLogin('Facebook')"><i class="fab fa-facebook-f" style="color:#1877f2"></i> Facebook</button>
+      </div>
+      <div class="auth-foot">New to DastyabPlus? <a href="signup.html">Create account</a></div>
+    </main>
+  </div></div>
+</div>
+
+<div id="oauthModal" class="oauth-modal"><div class="oauth-box">
+  <div class="oauth-spinner"></div><h4 id="oauthTitle">Signing you in…</h4><p id="oauthText">Securing your session</p>
+</div></div>
+
+<script src="../js/shared/storage.js"></script>
+<script src="../js/shared/data.js"></script>
+<script src="../js/shared/state.js"></script>
+<script src="../js/shared/city-picker.js"></script>
+<script src="../js/shared/api.js"></script>
+<script src="../js/shared/utils.js"></script>
+<script src="../js/shared/validation.js"></script>
+<script src="../js/auth/common.js"></script>
+<script src="../js/auth/social.js"></script>
+<script src="../js/auth/login.js"></script>
+</body>
+</html>
