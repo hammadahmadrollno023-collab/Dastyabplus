@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+<meta name="theme-color" content="#06080f">
+<meta name="description" content="Pakistan's most trusted platform to book trusted local pros across 2000+ local services.">
+<meta property="og:title" content="DastyabPlus.pk — Every service, one tap away.">
+<meta property="og:description" content="Book trusted local pros across Pakistan.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<title>DastyabPlus.pk — Every service, one tap away.</title>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"></noscript>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/auth.css">
+<link rel="stylesheet" href="css/forms.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/gigs.css">
+<link rel="stylesheet" href="css/map.css">
+<link rel="stylesheet" href="css/data.css">
+<link rel="stylesheet" href="css/modals.css">
+<link rel="stylesheet" href="css/overlays.css">
+<link rel="stylesheet" href="css/provider.css">
+<link rel="stylesheet" href="css/shop.css">
+<link rel="stylesheet" href="css/landing.css">
+<link rel="stylesheet" href="css/motion.css">
+<link rel="stylesheet" href="css/chatbot.css">
+<script>
+(function(){
+  try {
+    var s = localStorage.getItem('dp_font_scale');
+    if (s) document.documentElement.style.setProperty('--font-scale', s);
+  } catch(e){}
+})();
+</script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" defer></script>
+  <link rel="stylesheet" href="css/escrow.css">
+</head>
+<body>
+
+<div id="toastStack" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<div id="notificationPanel" class="notification-panel">
+  <div class="notification-header">
+    <span>Notifications</span>
+    <div style="display:flex;gap:5px;">
+      <button onclick="window.markAllRead()">Read all</button>
+      <button onclick="window.clearNotifications()">Clear</button>
+    </div>
+  </div>
+  <div id="notificationList"></div>
+</div>
+
+<div id="app">
+  <header class="header">
+    <div class="header-inner">
+      <div class="icon-btn hamburger" onclick="window.openDrawer()" aria-label="Menu"><i class="fas fa-bars"></i></div>
+      <div class="brand" onclick="window.navigate('home')">
+        <div class="brand-mark">
+          <svg class="brand-svg" viewBox="0 0 64 64" aria-hidden="true">
+            <defs>
+              <linearGradient id="logoBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6366f1"/><stop offset="55%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#a855f7"/></linearGradient>
+              <linearGradient id="logoText" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#e0f7ff"/></linearGradient>
+            </defs>
+            <rect class="bg-rect" x="2" y="2" width="60" height="60" rx="18" fill="url(#logoBg)"/>
+            <circle class="ring" cx="32" cy="32" r="26"/>
+            <rect class="shine" x="0" y="0" width="14" height="64" fill="rgba(255,255,255,.5)"/>
+            <text class="d-letter" x="28" y="46" text-anchor="middle" font-size="34">D</text>
+            <text class="plus-sign" x="50" y="26" text-anchor="middle" font-size="22">+</text>
+          </svg>
+        </div>
+        <div class="brand-text">DastyabPlus<span class="pk">.pk</span></div>
+      </div>
+      <nav class="header-nav" id="headerNav"></nav>
+      <div class="header-actions">
+        <div class="font-scaler" id="fontScaler" role="group" aria-label="Font size controls">
+          <button type="button" class="font-scale-btn dec" id="fontDecBtn" onclick="window.adjustFontSize(-1)" title="Decrease font size (-)" aria-label="Decrease font size"><i class="fas fa-minus"></i></button>
+          <span class="font-scale-label" id="fontScaleLabel" onclick="window.resetFontSize()" title="Click to reset font size (100%)">100%</span>
+          <button type="button" class="font-scale-btn inc" id="fontIncBtn" onclick="window.adjustFontSize(1)" title="Increase font size (+)" aria-label="Increase font size"><i class="fas fa-plus"></i></button>
+        </div>
+        <div class="mode-switch-wrap" id="modeSwitchWrap" style="display:none;" role="group" aria-label="Account Mode Toggle">
+          <div class="mode-toggle-pill" id="modeToggleBtn" role="group" aria-label="Switch between User Mode and Provider Mode">
+            <span class="mtp-track">
+              <button type="button" class="mtp-option opt-user active" id="mtpOptUser" onclick="window.switchAppMode('user')" title="Switch to User Mode" aria-pressed="true"><i class="fas fa-user"></i> <span class="txt">User Mode</span></button>
+              <button type="button" class="mtp-option opt-provider" id="mtpOptProvider" onclick="window.switchAppMode('provider')" title="Switch to Provider Mode" aria-pressed="false"><i class="fas fa-store"></i> <span class="txt">Provider Mode</span></button>
+            </span>
+          </div>
+        </div>
+        <button type="button" id="becomeProviderBtn" class="cta-btn" style="display:none" onclick="window.navigate('becomeprovider')" title="Become a Service Provider" aria-label="Become a Service Provider"><i class="fas fa-store"></i><span class="long">Become a Service Provider</span><span class="short">Become a Provider</span></button>
+        <div class="icon-btn" onclick="window.openCommandPalette()" title="Search" aria-label="Search"><i class="fas fa-magnifying-glass"></i></div>
+        <div class="icon-btn" onclick="window.navigate('inbox')" title="Inbox" aria-label="Inbox"><i class="fas fa-inbox"></i><span id="inboxCount" class="notification-badge" style="display:none;">0</span></div>
+        <div class="icon-btn" onclick="window.toggleNotifications()" aria-label="Notifications"><i class="fas fa-bell"></i><span id="notificationCount" class="notification-badge" style="display:none;">0</span></div>
+        <div class="icon-btn" id="themeToggle" title="Toggle theme" aria-label="Theme"><i class="fas fa-moon"></i></div>
+        <div class="guest-auth" id="guestAuth"><a class="ga-login" href="pages/login.html">Log in</a><a class="ga-join" href="pages/signup.html">Join<span class="ga-free">Free</span></a></div>
+        <div class="mode-badge" id="modeBadge"><i class="fas fa-user-circle"></i><span id="modeText">User</span></div>
+      </div>
+    </div>
+  </header>
+  <div id="drawer" class="drawer">
+    <center><img id="drawerAvatar" class="avatar" src="" alt=""><h3 id="userName">User</h3><p id="userRole">USER</p></center>
+    <div style="height:14px"></div>
+    <div id="drawerNav"></div>
+  </div>
+  <div id="overlay" class="overlay" onclick="window.closeDrawer()"></div>
+  <main id="mainContent"></main>
+  <footer class="site-footer" id="siteFooter" role="contentinfo">
+    <div class="sf-inner">
+      <div class="sf-grid">
+        <div class="sf-col sf-brand-col">
+          <div class="sf-brand" onclick="window.navigate && window.navigate('home')">
+            <div class="sf-logo-mark" aria-hidden="true">D<span>+</span></div>
+            <div class="sf-brand-name">DastyabPlus<span class="pk">.pk</span></div>
+          </div>
+          <p class="sf-desc">Pakistan's trusted home &amp; professional services marketplace with built-in Escrow protection, verified providers, and instant local payments.</p>
+          <div class="sf-socials">
+            <a href="https://www.facebook.com/cavextech" target="_blank" rel="noopener noreferrer" class="sf-social-link" aria-label="CavexTech Facebook">
+              <i class="fab fa-facebook-f"></i><span>www.facebook.com/cavextech</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="sf-col">
+          <h4 class="sf-heading">Contact &amp; Location</h4>
+          <ul class="sf-list">
+            <li><i class="fas fa-phone"></i> <span><a href="tel:03067201628">03067201628</a> / <a href="tel:03029301705">03029301705</a></span></li>
+            <li><i class="fas fa-location-dot"></i> <span>Department of IT, University of Sargodha</span></li>
+            <li><i class="fas fa-globe"></i> <a href="https://www.facebook.com/cavextech" target="_blank" rel="noopener noreferrer">www.facebook.com/cavextech</a></li>
+          </ul>
+        </div>
+
+        <div class="sf-col">
+          <h4 class="sf-heading">Legal &amp; Policies</h4>
+          <ul class="sf-list sf-links">
+            <li><a href="#privacy-policy" onclick="event.preventDefault();window.openLegalModal('privacy')"><i class="fas fa-shield-halved"></i> Privacy Policy</a></li>
+            <li><a href="#terms-conditions" onclick="event.preventDefault();window.openLegalModal('terms')"><i class="fas fa-file-contract"></i> Terms &amp; Conditions</a></li>
+            <li><a href="#cookies-policy" onclick="event.preventDefault();window.openLegalModal('cookies')"><i class="fas fa-cookie-bite"></i> Cookies Policy</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="sf-bottom">
+        <div class="sf-copy">&copy; 2026 <b>DastyabPlus.pk</b> — Department of IT, University of Sargodha. All rights reserved.</div>
+        <div class="sf-bottom-links">
+          <a href="#privacy-policy" onclick="event.preventDefault();window.openLegalModal('privacy')">Privacy Policy</a>
+          <span>&bull;</span>
+          <a href="#terms-conditions" onclick="event.preventDefault();window.openLegalModal('terms')">Terms &amp; Conditions</a>
+          <span>&bull;</span>
+          <a href="#cookies-policy" onclick="event.preventDefault();window.openLegalModal('cookies')">Cookies Policy</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<div id="legalModal" class="modal"><div class="modal-box">
+  <h3 id="legalModalTitle">Policy</h3>
+  <div id="legalModalBody" style="color:var(--text-dim);font-size:var(--fs-sm);line-height:1.7;"></div>
+  <div class="modal-actions">
+    <button class="primary" onclick="window.closeModal('legalModal')">Close</button>
+  </div>
+</div></div>
+
+<div id="bookingModal" class="modal"><div class="modal-box">
+  <h3>Book Service</h3>
+  <div style="margin-bottom:10px;color:var(--text-dim);font-size:calc(12.5px * var(--font-scale, 1));" id="bookingWho"></div>
+  <h4>Preferred Date</h4><input id="bookDate" type="date">
+  <h4>Address</h4><textarea id="bookAddress" placeholder="House / street / area…"></textarea>
+  <h4>Notes (optional)</h4><textarea id="bookNotes" placeholder="Any details for the provider…"></textarea>
+  <label class="urgent-toggle" id="urgentToggle"><input type="checkbox" id="urgentCheck"><div class="info"><b>🚨 Emergency / Urgent</b><span>Priority dispatch within 2 hours (+Rs 500)</span></div></label>
+  <div id="bookingSummary" style="margin-top:12px;padding:12px;border-radius:11px;background:var(--glass);border:1px solid var(--glass-border);font-size:calc(12.5px * var(--font-scale, 1));"></div>
+  <div class="modal-actions">
+    <button class="secondary" onclick="window.closeModal('bookingModal')">Cancel</button>
+    <button class="primary" onclick="window.confirmBooking()"><i class="fas fa-check"></i> Confirm</button>
+  </div>
+</div></div>
+
+<div id="reviewModal" class="modal"><div class="modal-box">
+  <h3>Leave a Review</h3>
+  <div id="reviewWho" style="color:var(--text-dim);font-size:calc(12.5px * var(--font-scale, 1));margin-bottom:8px;"></div>
+  <div id="stars"><span data-v="1">★</span><span data-v="2">★</span><span data-v="3">★</span><span data-v="4">★</span><span data-v="5">★</span></div>
+  <h4>Comments</h4><textarea id="reviewText" placeholder="How was the service?"></textarea>
+  <div class="modal-actions">
+    <button class="secondary" onclick="window.closeModal('reviewModal')">Cancel</button>
+    <button class="primary" onclick="window.submitReview()"><i class="fas fa-paper-plane"></i> Submit</button>
+  </div>
+</div></div>
+
+<div id="filterModal" class="modal"><div class="modal-box">
+  <h3>Refine Results</h3>
+  <div style="margin:14px 0;">
+    <label style="display:block;font-size:calc(10.5px * var(--font-scale, 1));letter-spacing:1px;text-transform:uppercase;color:var(--accent);margin-bottom:6px;font-weight:600;">Max Price: <span id="priceLabel">Rs 100000</span></label>
+    <input type="range" id="priceRange" min="500" max="100000" step="500" value="100000" style="width:100%;accent-color:var(--accent);" oninput="document.getElementById('priceLabel').textContent = 'Rs ' + this.value">
+  </div>
+  <div style="margin:14px 0;">
+    <label style="display:block;font-size:calc(10.5px * var(--font-scale, 1));letter-spacing:1px;text-transform:uppercase;color:var(--accent);margin-bottom:6px;font-weight:600;">Minimum Rating</label>
+    <div class="chips" id="ratingChips">
+      <div class="chip" onclick="window.setMinRating(0, this)">Any</div>
+      <div class="chip" onclick="window.setMinRating(4, this)">4.0+</div>
+      <div class="chip" onclick="window.setMinRating(4.5, this)">4.5+</div>
+      <div class="chip" onclick="window.setMinRating(4.8, this)">4.8+</div>
+    </div>
+  </div>
+  <div class="modal-actions">
+    <button class="secondary" onclick="window.resetFilters()">Reset</button>
+    <button class="primary" onclick="window.applyFilters()"><i class="fas fa-check"></i> Apply</button>
+  </div>
+</div></div>
+
+<div id="cancelModal" class="modal"><div class="modal-box">
+  <h3>Cancel Booking</h3>
+  <p style="color:var(--text-dim);font-size:calc(12.5px * var(--font-scale, 1));">Please review the cancellation policy before cancelling.</p>
+  <div id="cancelPolicy" class="cancel-info"></div>
+  <h4>Reason</h4>
+  <select id="cancelReason">
+    <option>Changed my mind</option>
+    <option>Booked by mistake</option>
+    <option>Provider taking too long</option>
+    <option>Found a better price</option>
+    <option>No longer needed</option>
+    <option>Other</option>
+  </select>
+  <div class="modal-actions">
+    <button class="secondary" onclick="window.closeModal('cancelModal')">Keep booking</button>
+    <button class="danger" onclick="window.confirmCancel()"><i class="fas fa-xmark"></i> Confirm Cancel</button>
+  </div>
+</div></div>
+
+<div id="chatModal" class="modal"><div class="modal-box" style="max-width:520px;padding:0;">
+  <div class="chat-container" style="border:0;border-radius:22px;">
+    <div class="chat-header">
+      <img id="chatAvatar" src="" alt="">
+      <div style="flex:1;min-width:0;"><div class="name" id="chatName"></div><div class="sub" id="chatSub">Online</div></div>
+      <button class="ghost" style="width:auto;padding:7px 11px;min-height:auto;" onclick="window.closeModal('chatModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="chat-body" id="chatBody"></div>
+    <div class="chat-input-row">
+      <input id="chatInput" placeholder="Type a message…" onkeydown="if(event.key==='Enter')window.sendChat()">
+      <button class="primary" onclick="window.sendChat()"><i class="fas fa-paper-plane"></i></button>
+    </div>
+  </div>
+</div></div>
+
+
+
+<div id="imageModal" class="modal img-modal" onclick="if(event.target===this)window.closeImage()" role="dialog" aria-modal="true" aria-label="Image preview">
+  <div class="img-modal-box">
+    <button type="button" class="img-close" onclick="window.closeImage()" aria-label="Close"><i class="fas fa-times"></i></button>
+    <img id="imageModalImg" alt="">
+    <div id="imageModalCap" class="img-cap"></div>
+  </div>
+</div>
+
+<div id="cmdOverlay" class="cmd-overlay" onclick="if(event.target===this) window.closeCommandPalette()">
+  <div class="cmd-palette">
+    <div class="cmd-input-wrap"><i class="fas fa-magnifying-glass"></i><input id="cmdInput" class="cmd-input" placeholder="Jump to page, find a pro…" oninput="window.renderCommandResults()"></div>
+    <div class="cmd-results" id="cmdResults"></div>
+  </div>
+</div>
+
+
+
+<div id="sharePop" class="share-pop" onclick="if(event.target===this)window.closeShare()">
+  <div class="share-pop-box">
+    <h4>Share this gig</h4>
+    <div class="share-opt wa" onclick="window.shareViaWhatsApp()"><i class="fab fa-whatsapp"></i><span>Share on WhatsApp</span></div>
+    <div class="share-opt cp" onclick="window.shareCopyLink()"><i class="fas fa-link"></i><span>Copy link</span></div>
+    <button class="secondary" style="width:100%;margin-top:8px;" onclick="window.closeShare()">Cancel</button>
+  </div>
+</div>
+
+<div class="dev-panel" id="devPanel">
+  <div class="dev-panel-header"><span>🧪 Dev Tests</span><div style="display:flex;gap:6px;"><button onclick="window.runDevTests()">Rerun</button><button onclick="document.getElementById('devPanel').classList.remove('show')">Close</button></div></div>
+  <div id="devResults"></div>
+</div>
+
+<!-- DastyabPlus Floating FAQ Chatbot Launcher -->
+<button type="button" class="chatbot-float-btn" id="chatbotToggleBtn" aria-label="Need Help? Chat with DastyabPlus Assistant" aria-expanded="false">
+  <i class="fas fa-comments bot-icon-chat" aria-hidden="true"></i>
+  <i class="fas fa-xmark bot-icon-close" aria-hidden="true"></i>
+  <span class="chatbot-badge-pulse" title="Assistant is Online"></span>
+  <span class="chatbot-tooltip">Need Help? Chat with us</span>
+</button>
+
+<script src="js/shared/storage.js"></script>
+<script src="js/shared/font-scaler.js"></script>
+<script src="js/shared/data.js"></script>
+<script src="js/shared/state.js"></script>
+<script src="js/shared/city-picker.js"></script>
+<script src="js/shared/api.js"></script>
+<script src="js/shared/utils.js"></script>
+<script src="js/shared/validation.js"></script>
+<script src="js/app/config.js"></script>
+<script src="js/app/notifications.js"></script>
+<script src="js/app/sync.js"></script>
+<script src="js/app/modal-focus.js"></script>
+<script src="js/app/service-picker.js"></script>
+<script src="js/app/session.js"></script>
+<script src="js/app/router.js"></script>
+<script src="js/app/map.js"></script>
+<script src="js/app/shop-card.js"></script>
+<script src="js/app/views-user.js"></script>
+<script src="js/app/chat.js"></script>
+<script src="js/app/views-provider.js"></script>
+<script src="js/app/provider-onboarding.js"></script>
+<script src="js/app/views-admin.js"></script>
+<script src="js/app/profile.js"></script>
+<script src="js/app/settings.js"></script>
+<script src="js/app/bookings.js"></script>
+<script src="js/app/palette.js"></script>
+<script src="js/app/dev-tests.js"></script>
+<script src="js/app/guest.js"></script>
+<script src="js/app/chatbot.js"></script>
+<script src="js/app/app.js"></script>
+  <script src="js/app/escrow.js"></script>
+  <script>window.dpBoot && window.dpBoot();</script>
+</body>
+</html>
+

@@ -1,0 +1,17 @@
+{
+  "name": "dastyabplus",
+  "version": "2.0.0",
+  "private": true,
+  "description": "DastyabPlus.pk - local services marketplace (vanilla JS frontend + PHP API + MySQL/SQLite). No npm dependencies: npm only launches the PHP development server.",
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "start": "node scripts/dev.js",
+    "install-db": "node scripts/dev.js install",
+    "make-admin": "node scripts/dev.js make-admin",
+    "remove-demo-data": "node scripts/dev.js remove-demo-data"
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "license": "UNLICENSED"
+}

@@ -1,0 +1,10 @@
+node_modules/
+api/config.local.php
+api/storage/*
+!api/storage/.htaccess
+!api/storage/.gitkeep
+uploads/*
+!uploads/.htaccess
+!uploads/.gitkeep
+
+.env
