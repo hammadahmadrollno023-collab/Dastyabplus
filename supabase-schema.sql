@@ -201,9 +201,28 @@ CREATE TABLE IF NOT EXISTS public.reviews (
 
 -- 13. Favorites
 CREATE TABLE IF NOT EXISTS public.favorites (
+    id BIGSERIAL PRIMARY KEY,
     user_id BIGINT NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
     service_id BIGINT NOT NULL REFERENCES public.services(id) ON DELETE CASCADE,
-    PRIMARY KEY (user_id, service_id)
+    UNIQUE (user_id, service_id)
+);
+
+-- 14. Messages (In-app Chat)
+CREATE TABLE IF NOT EXISTS public.messages (
+    id BIGSERIAL PRIMARY KEY,
+    sender_id BIGINT NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+    receiver_id BIGINT NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+    body TEXT NOT NULL,
+    created_at BIGINT NOT NULL DEFAULT EXTRACT(EPOCH FROM NOW())::BIGINT
+);
+
+-- 15. Categories
+CREATE TABLE IF NOT EXISTS public.categories (
+    id BIGSERIAL PRIMARY KEY,
+    name VARCHAR(80) NOT NULL UNIQUE,
+    description TEXT NOT NULL DEFAULT '',
+    status VARCHAR(20) NOT NULL DEFAULT 'active',
+    created_at BIGINT NOT NULL DEFAULT EXTRACT(EPOCH FROM NOW())::BIGINT
 );
 
 -- Indexes

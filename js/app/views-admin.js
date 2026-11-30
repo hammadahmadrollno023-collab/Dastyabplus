@@ -49,7 +49,10 @@ function renderAdminDashboard(){
 
 /* ---- Provider Personal Details: a VIEW-ONLY register of every provider's Section A. Customers' data is never part of it. ---- */
 const PD = { seq: 0, list: null, error: '', q: '' };
-function pdImgUrl(p, side){ return DP_ROOT + '/api/index.php?r=/provider/cnic&pid=' + encodeURIComponent(p.id) + '&side=' + side + '&v=' + (p.updatedAt || 0); }
+function pdImgUrl(p, side){
+  const key = side === 'front' ? 'cnicFront' : 'cnicBack';
+  return (p && p[key]) || PLACEHOLDER_IMG;
+}
 function renderAdminProviderDetails(){
   if (!isAdmin()) return notForProviders();
   PD.list = null; PD.error = ''; PD.q = '';

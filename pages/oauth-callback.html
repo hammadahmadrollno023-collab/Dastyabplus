@@ -68,22 +68,7 @@
     window.opener.postMessage({ type: 'DP_SOCIAL_AUTH', provider: provider, payload: payload }, '*');
     window.close();
   } else {
-    // Mobile full-page redirect fallback
-    fetch('../api/index.php?r=auth/social', {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    }).then(r => r.json()).then(data => {
-      if (data && data.user) {
-        try { sessionStorage.setItem('dp_flash', 'Welcome, ' + data.user.name + '!'); } catch(e){}
-        window.location.href = '../index.html';
-      } else {
-        window.location.href = 'login.html?error=' + encodeURIComponent(data.error || 'Authentication failed');
-      }
-    }).catch(err => {
-      window.location.href = 'login.html?error=' + encodeURIComponent(err.message || 'Authentication error');
-    });
+    window.location.href = 'login.html';
   }
 })();
 </script>

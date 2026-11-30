@@ -9,25 +9,271 @@ const enc = encodeURIComponent;
 let me = null, csrf = '', view = 'dashboard', q = '', flt = '', pg = 1, items = {}, timer, platformName = 'DastyabPlus';
 
 async function api(m, p, b) {
+  const SB = window.DP_Supabase;
   const [routePath, qs] = p.split('?');
-  let url = '../api/admin.php?r=' + encodeURIComponent(routePath);
-  if (qs) url += '&' + qs;
-  const r = await fetch(url, {
-    method: m,
-    credentials: 'same-origin',
-    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
-    body: m === 'GET' ? undefined : JSON.stringify(b || {})
-  });
-  const d = await r.json().catch(() => ({ error: 'Server communication error.' }));
-  if (d.csrf) csrf = d.csrf;
-  if (!r.ok) {
-    if (r.status === 401 && routePath !== '/login' && routePath !== '/session' && routePath !== '/setup') {
-      me = null;
-      loginView('Session expired. Please sign in again.');
-    }
-    throw new Error(d.error || 'Request failed.');
+  const params = new URLSearchParams(qs || '');
+  const body = b || {};
+
+  if (routePath === '/session') {
+    const cached = LS.get('dp_admin_user', null);
+    return { user: cached, needsSetup: false, csrf: 'sb-admin' };
   }
-  return d;
+  if (routePath === '/login') {
+    const loginVal = String(body.login || '').trim().toLowerCase();
+    const passVal = String(body.password || '');
+    if (!loginVal || !passVal) throw new Error('Email/username and password are required.');
+
+    const usersRes = SB ? await SB.loadTable('users', 'id') : { data: [] };
+    let adm = usersRes.data.find(u =>
+      (u.role === 'admin' || u.admin_role) &&
+      (String(u.email || '').toLowerCase() === loginVal || String(u.name || '').toLowerCase() === loginVal)
+    );
+    const loginEmail = (adm && adm.email) ? adm.email.toLowerCase() : (loginVal.includes('@') ? loginVal : '');
+
+    if (SB && SB.client && loginEmail) {
+      const { data, error } = await SB.client.auth.signInWithPassword({ email: loginEmail, password: passVal });
+      if (error && !/fetch|network/i.test(error.message)) {
+        throw new Error(error.message || 'Invalid admin credentials.');
+      }
+      if (data && data.user && !adm) {
+        const rows = await SB.queryEq('users', 'email', loginEmail);
+        adm = rows.find(u => u.role === 'admin' || u.admin_role) || null;
+      }
+    } else if (!adm) {
+      throw new Error('Admin account not found.');
+    }
+
+    if (!adm || (adm.role !== 'admin' && !adm.admin_role)) {
+      throw new Error('Access denied: this account does not have admin privileges.');
+    }
+    const adminUser = { id: adm.id, name: adm.name, email: adm.email, role: 'admin', admin_role: adm.admin_role || 'super_admin', perms: ['*'] };
+    LS.set('dp_admin_user', adminUser);
+    return { user: adminUser, csrf: 'sb-admin' };
+  }
+  if (routePath === '/logout') {
+    LS.remove('dp_admin_user');
+    if (SB) await SB.signOut();
+    return { ok: true };
+  }
+
+  const [usersRes, provsRes, svcsRes, bksRes, epsRes, dispsRes, wdsRes, txsRes, catsRes] = await Promise.all([
+    SB.loadTable('users', 'id'),
+    SB.loadTable('providers', 'id'),
+    SB.loadTable('services', 'id'),
+    SB.loadTable('bookings', 'id'),
+    SB.loadTable('escrow_payments', 'id'),
+    SB.loadTable('disputes', 'id'),
+    SB.loadTable('withdrawals', 'id'),
+    SB.loadTable('transactions', 'id'),
+    SB.loadTable('categories', 'id')
+  ]);
+  const uMap = {}; usersRes.data.forEach(x => { uMap[String(x.id)] = x; });
+  const bMap = {}; bksRes.data.forEach(x => { bMap[String(x.id)] = x; });
+
+  if (routePath === '/dashboard') {
+    const rev = epsRes.data.filter(e => e.status === 'released').reduce((s, e) => s + Number(e.amount || 0), 0);
+    return {
+      stats: {
+        users: usersRes.data.filter(u => u.role === 'user').length,
+        providers: provsRes.data.length || usersRes.data.filter(u => u.role === 'provider').length,
+        gigs: svcsRes.data.length,
+        bookings: bksRes.data.length,
+        revenue: rev,
+        pendingBookings: bksRes.data.filter(x => x.status === 'pending').length
+      },
+      recentBookings: bksRes.data.slice(0, 8),
+      chart: []
+    };
+  }
+
+  if (routePath === '/categories') {
+    return { items: catsRes.data, total: catsRes.data.length, page: 1, pages: 1 };
+  }
+  if (routePath === '/categories/save') {
+    const now = Math.floor(Date.now() / 1000);
+    if (body.id) await SB.updateRow('categories', body.id, { name: body.name, description: body.description || '', status: body.status || 'active' });
+    else await SB.insertRow('categories', { name: body.name, description: body.description || '', status: body.status || 'active', created_at: now });
+    return { ok: true };
+  }
+  if (routePath === '/categories/delete') {
+    await SB.deleteWhere('categories', { id: body.id });
+    return { ok: true };
+  }
+
+  if (routePath === '/users' || routePath === '/providers') {
+    const isProvRoute = routePath === '/providers';
+    const pMap = {}; provsRes.data.forEach(x => { pMap[String(x.user_id)] = x; });
+    const list = usersRes.data
+      .filter(u => isProvRoute ? (u.role === 'provider' || !!pMap[String(u.id)]) : u.role !== 'admin')
+      .map(u => Object.assign({}, u, pMap[String(u.id)] || {}));
+    return { items: list, total: list.length, page: 1, pages: 1 };
+  }
+  if (routePath === '/users/status') {
+    await SB.updateRow('users', body.id, { status: body.status });
+    return { ok: true };
+  }
+
+  if (routePath === '/gigs') {
+    const list = svcsRes.data.map(s => Object.assign({}, s, { owner_name: (uMap[String(s.owner_id)] || {}).name || 'Provider' }));
+    return { items: list, total: list.length, page: 1, pages: 1 };
+  }
+  if (routePath === '/gigs/status') {
+    await SB.updateRow('services', body.id, { status: body.status });
+    return { ok: true };
+  }
+
+  if (routePath === '/bookings') {
+    const list = bksRes.data.map(bk => Object.assign({}, bk, {
+      customer_name: (uMap[String(bk.customer_id)] || {}).name || 'Customer',
+      provider_name: (uMap[String(bk.provider_id)] || {}).name || 'Provider'
+    }));
+    return { items: list, total: list.length, page: 1, pages: 1 };
+  }
+  if (routePath === '/bookings/complete') {
+    await SB.updateRow('bookings', body.id, { status: 'completed', completed_at: Math.floor(Date.now() / 1000) });
+    return { ok: true };
+  }
+  if (routePath === '/bookings/cancel') {
+    await SB.updateRow('bookings', body.id, { status: 'cancelled', cancel_reason: body.reason || 'Admin cancelled', cancelled_at: Math.floor(Date.now() / 1000) });
+    return { ok: true };
+  }
+
+  if (routePath === '/transactions') {
+    const list = txsRes.data.map(t => Object.assign({}, t, { user_name: (uMap[String(t.user_id)] || {}).name || '' }));
+    return { items: list, total: list.length, page: 1, pages: 1 };
+  }
+
+  if (routePath === '/payments') {
+    const stFilter = params.get('status') || '';
+    const search = (params.get('q') || '').toLowerCase();
+    const formatted = epsRes.data.map(ep => {
+      const payer = uMap[String(ep.payer_id)] || {};
+      const prov = uMap[String(ep.provider_id)] || {};
+      const bk = bMap[String(ep.booking_id)] || {};
+      const hasDispute = dispsRes.data.some(d => String(d.booking_id) === String(ep.booking_id) && d.status === 'open');
+      return {
+        id: ep.id, orderId: ep.booking_id, payerName: payer.name || '', payerEmail: payer.email || '',
+        providerName: prov.name || '', providerEmail: prov.email || '', skill: bk.skill || '', bookingDate: bk.booking_date || '',
+        amount: Number(ep.amount || 0), commissionPct: Number(ep.commission_pct || 20),
+        commission: Number(ep.commission_amt || 0), providerShare: Number(ep.provider_share || 0),
+        method: ep.payment_method, paymentRef: ep.payment_ref || '', transactionId: ep.transaction_id || ep.payment_ref || '',
+        maskedAccount: ep.masked_account || '', status: ep.status, holdReason: ep.hold_reason || '',
+        hasDispute, paidAt: ep.paid_at, deliveredAt: ep.delivered_at, releasedAt: ep.released_at,
+        refundedAt: ep.refunded_at, createdAt: ep.created_at
+      };
+    });
+    const filtered = formatted.filter(p =>
+      (!stFilter || p.status === stFilter) &&
+      (!search || p.payerName.toLowerCase().includes(search) || p.providerName.toLowerCase().includes(search) || String(p.orderId).includes(search) || p.transactionId.toLowerCase().includes(search))
+    );
+    const sum = fn => epsRes.data.filter(fn).reduce((s, e) => s + Number(e.amount || 0), 0);
+    return {
+      payments: filtered, total: filtered.length, page: 1, pages: 1,
+      totals: {
+        held: sum(e => ['in_escrow', 'delivered', 'on_hold', 'refund_pending'].includes(e.status)),
+        released: sum(e => e.status === 'released'),
+        commission: epsRes.data.filter(e => e.status === 'released').reduce((s, e) => s + Number(e.commission_amt || 0), 0),
+        provider_share: epsRes.data.filter(e => e.status === 'released').reduce((s, e) => s + Number(e.provider_share || 0), 0),
+        refunded: sum(e => e.status === 'refunded'),
+        refund_pending: sum(e => e.status === 'refund_pending'),
+        successful_count: epsRes.data.filter(e => ['in_escrow', 'delivered', 'released'].includes(e.status)).length,
+        failed_count: epsRes.data.filter(e => e.status === 'failed').length
+      }
+    };
+  }
+
+  if (routePath === '/payments/detail') {
+    const id = Number(params.get('id') || 0);
+    const ep = epsRes.data.find(e => Number(e.id) === id);
+    if (!ep) throw new Error('Payment not found.');
+    const payer = uMap[String(ep.payer_id)] || {};
+    const prov = uMap[String(ep.provider_id)] || {};
+    const bk = bMap[String(ep.booking_id)] || {};
+    return {
+      payment: {
+        id: ep.id, orderId: ep.booking_id, payerName: payer.name || '', payerEmail: payer.email || '',
+        providerName: prov.name || '', providerEmail: prov.email || '', skill: bk.skill || '', bookingDate: bk.booking_date || '',
+        amount: Number(ep.amount), commissionPct: Number(ep.commission_pct || 20), commission: Number(ep.commission_amt || 0),
+        providerShare: Number(ep.provider_share || 0), method: ep.payment_method, paymentRef: ep.payment_ref || ep.transaction_id || '',
+        status: ep.status, holdReason: ep.hold_reason || '', paidAt: ep.paid_at, deliveredAt: ep.delivered_at, releasedAt: ep.released_at, refundedAt: ep.refunded_at
+      },
+      disputes: dispsRes.data.filter(d => String(d.booking_id) === String(ep.booking_id)).map(d => Object.assign({}, d, { raised_by_name: (uMap[String(d.raised_by)] || {}).name || 'User' })),
+      transactions: txsRes.data.filter(t => String(t.booking_id) === String(ep.booking_id))
+    };
+  }
+
+  if (routePath === '/payments/release') {
+    const ep = epsRes.data.find(e => Number(e.id) === Number(body.id));
+    if (!ep) throw new Error('Payment not found.');
+    const now = Math.floor(Date.now() / 1000);
+    await SB.updateRow('escrow_payments', ep.id, { status: 'released', released_at: now, hold_reason: body.note || 'Released by admin' });
+    await SB.updateRow('bookings', ep.booking_id, { status: 'completed', payment_status: 'released', completed_at: now });
+    const ws = await SB.queryEq('wallets', 'user_id', ep.provider_id);
+    if (ws[0]) {
+      await SB.updateRow('wallets', ws[0].id, {
+        balance: Number(ws[0].balance || 0) + Number(ep.provider_share || 0),
+        total_earned: Number(ws[0].total_earned || 0) + Number(ep.provider_share || 0),
+        escrow_hold: Math.max(0, Number(ws[0].escrow_hold || 0) - Number(ep.provider_share || 0)),
+        updated_at: now
+      });
+    }
+    return { ok: true };
+  }
+
+  if (routePath === '/payments/hold') {
+    const now = Math.floor(Date.now() / 1000);
+    const ep = epsRes.data.find(e => Number(e.id) === Number(body.id));
+    if (!ep) throw new Error('Payment not found.');
+    await SB.updateRow('escrow_payments', ep.id, { status: 'on_hold', held_at: now, hold_reason: body.reason });
+    await SB.updateRow('bookings', ep.booking_id, { payment_status: 'on_hold' });
+    return { ok: true };
+  }
+
+  if (routePath === '/payments/refund') {
+    const now = Math.floor(Date.now() / 1000);
+    const ep = epsRes.data.find(e => Number(e.id) === Number(body.id));
+    if (!ep) throw new Error('Payment not found.');
+    await SB.updateRow('escrow_payments', ep.id, { status: 'refunded', refunded_at: now, hold_reason: body.reason });
+    await SB.updateRow('bookings', ep.booking_id, { status: 'cancelled', payment_status: 'refunded', cancel_reason: body.reason, refund_amount: ep.amount, cancelled_at: now });
+    return { ok: true };
+  }
+
+  if (routePath === '/payments/refund-reject') {
+    const ep = epsRes.data.find(e => Number(e.id) === Number(body.id));
+    if (!ep) throw new Error('Payment not found.');
+    const restore = ep.delivered_at ? 'delivered' : 'in_escrow';
+    await SB.updateRow('escrow_payments', ep.id, { status: restore, refund_rejected_reason: body.reason });
+    await SB.updateRow('bookings', ep.booking_id, { payment_status: restore });
+    return { ok: true };
+  }
+
+  if (routePath === '/disputes') {
+    const list = dispsRes.data.map(d => Object.assign({}, d, {
+      raised_by_name: (uMap[String(d.raised_by)] || {}).name || 'User',
+      skill: (bMap[String(d.booking_id)] || {}).skill || ''
+    }));
+    return { disputes: list };
+  }
+
+  if (routePath === '/withdrawals') {
+    const list = wdsRes.data.map(w => Object.assign({}, w, {
+      provider_name: (uMap[String(w.provider_id)] || {}).name || 'Provider',
+      provider_email: (uMap[String(w.provider_id)] || {}).email || ''
+    }));
+    return { withdrawals: list };
+  }
+
+  if (routePath === '/withdrawals/process') {
+    const now = Math.floor(Date.now() / 1000);
+    await SB.updateRow('withdrawals', body.id, { status: body.action === 'approve' ? 'approved' : 'rejected', processed_at: now, ref: body.ref || '', note: body.note || '' });
+    return { ok: true };
+  }
+
+  if (routePath === '/settings') {
+    return { settings: { platform_name: 'DastyabPlus', commission_rate: '20' } };
+  }
+
+  return { ok: true };
 }
 
 const can = p => !!me && (me.perms.includes('*') || me.perms.includes(p));
@@ -728,8 +974,8 @@ const A = {
   // User Actions
   'user-view': d => {
     const u = items[d.id];
-    const cnicFrontUrl = '../api/admin.php?r=' + enc('/provider/cnic') + '&id=' + u.id + '&side=front&t=' + Date.now();
-    const cnicBackUrl = '../api/admin.php?r=' + enc('/provider/cnic') + '&id=' + u.id + '&side=back&t=' + Date.now();
+    const cnicFrontUrl = u.cnic_front || '../img/avatar-default.svg';
+    const cnicBackUrl = u.cnic_back || '../img/avatar-default.svg';
     modal(`Provider Profile & KYC: ${u.name}`, H`
       <div class="booking-details-modal">
         <div class="detail-row"><span>Full Name:</span> <b>${u.name}</b></div>

@@ -1,4 +1,10 @@
 'use strict';
+// Define DP_ROOT globally in one place (works from / and /pages/).
+window.DP_ROOT = (function(){
+  const s = document.currentScript && document.currentScript.src;
+  return s ? s.replace(/\/js\/shared\/storage\.js(\?.*)?$/, '') : '';
+})();
+var DP_ROOT = window.DP_ROOT;
 const $ = id => document.getElementById(id);
 const LS = {
   get(k,d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },

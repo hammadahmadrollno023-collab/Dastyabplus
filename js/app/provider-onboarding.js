@@ -14,7 +14,8 @@ const PO_YEARS = (() => {
 const PO_SIDES = { front: { key: 'cnicFront', has: 'hasFront', file: 'poFrontFile', title: 'CNIC Front', short: 'front' }, back: { key: 'cnicBack', has: 'hasBack', file: 'poBackFile', title: 'CNIC Back', short: 'back' } };
 
 function poImgUrl(side){
-  return DP_ROOT + '/api/index.php?r=/provider/cnic&pid=' + encodeURIComponent(PO.myId) + '&side=' + side + '&v=' + (PO.profile ? PO.profile.updatedAt : 0);
+  const key = side === 'front' ? 'cnicFront' : 'cnicBack';
+  return (PO.profile && PO.profile[key]) || PLACEHOLDER_IMG;
 }
 function poView(){ return PO.mode === 'user' ? 'becomeprovider' : 'providerinfo'; }
 

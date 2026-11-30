@@ -76,4 +76,3 @@ window.setCityFilter = (v) => {
   if (state.currentView === 'home') $('mainContent').innerHTML = safeRender(renderUserHome);
 };
 
-
