@@ -1,0 +1,159 @@
+/* ShopGigCard - photographic shop storefront cards (markup: js/app/shop-card.js).
+   The building is a real photographic render (img/shops/shop-<colour>.webp). Two live parts are laid exactly on it:
+   the banner (the provider's picture, in the shop opening) and the signboard (title in raised letters).
+   Everything is sized in cqw (1% of the card width); the photos are 380 x 314 "units", so 1 unit = 0.2632cqw.
+   WHERE the banner and sign sit on each photo is set below (--bx/--by/--bw/--bh and --sx/--sy/--sw/--sh). If you replace a
+   photo in img/shops, keep its framing or adjust those numbers. */
+
+/* the 12 shops: photo + sign colours */
+.shop-t0{--img:url(../img/shops/shop-blue.webp);--s1:#2a56b8;--s2:#12275f}
+.shop-t1{--img:url(../img/shops/shop-red.webp);--s1:#23305e;--s2:#0e1535}
+.shop-t2{--img:url(../img/shops/shop-green.webp);--s1:#334039;--s2:#161d19}
+.shop-t3{--img:url(../img/shops/shop-purple.webp);--s1:#35318a;--s2:#161448}
+.shop-t4{--img:url(../img/shops/shop-brown.webp);--s1:#5a3d27;--s2:#2a1a0f}
+.shop-t5{--img:url(../img/shops/shop-teal.webp);--s1:#175f59;--s2:#0a2e2b}
+.shop-t6{--img:url(../img/shops/shop-pink.webp);--s1:#6a2250;--s2:#321029}
+.shop-t7{--img:url(../img/shops/shop-indigo.webp);--s1:#2d3290;--s2:#14164a}
+.shop-t8{--img:url(../img/shops/shop-gold.webp);--s1:#4c3f14;--s2:#241d09}
+.shop-t9{--img:url(../img/shops/shop-cyan.webp);--s1:#1a6a85;--s2:#0b3445}
+.shop-t10{--img:url(../img/shops/shop-slate.webp);--s1:#2c3a55;--s2:#151c2c}
+.shop-t11{--img:url(../img/shops/shop-lime.webp);--s1:#3a5018;--s2:#1b290b}
+/* where the banner and the signboard sit on each of the four base photos (blue/cyan/slate, red/brown/gold, green/teal/lime, purple/pink/indigo) */
+.shop-t0,.shop-t9,.shop-t10{--bx:18.95cqw;--by:42.11cqw;--bw:69.47cqw;--bh:34.74cqw;--sx:12.37cqw;--sy:9.21cqw;--sw:76.58cqw;--sh:16.32cqw}
+.shop-t1,.shop-t4,.shop-t8{--bx:16.32cqw;--by:42.11cqw;--bw:70cqw;--bh:33.95cqw;--sx:14.21cqw;--sy:9.21cqw;--sw:74.21cqw;--sh:16.05cqw}
+.shop-t2,.shop-t5,.shop-t11{--bx:15.79cqw;--by:42.11cqw;--bw:71.05cqw;--bh:34.74cqw;--sx:12.37cqw;--sy:9.47cqw;--sw:75.26cqw;--sh:16.05cqw}
+.shop-t3,.shop-t6,.shop-t7{--bx:16.58cqw;--by:42.37cqw;--bw:68.42cqw;--bh:32.37cqw;--sx:14.74cqw;--sy:9.47cqw;--sw:70.53cqw;--sh:15.79cqw}
+
+/* pavement colour behind the info card (sampled from the photos); the lanterns glow at dusk */
+.shop-card{--pave:#d2c4c0;--glow:0}
+[data-theme="dark"] .shop-card{--pave:#9a8e8a;--glow:1}
+
+.shop-card{position:relative;display:flex;flex-direction:column;container-type:inline-size;border-radius:18px;overflow:hidden;
+  background:linear-gradient(180deg,var(--pave),color-mix(in srgb,var(--pave) 86%,#000));border:1px solid var(--glass-border);box-shadow:0 14px 30px -18px rgba(0,0,0,.65);
+  content-visibility:auto;contain-intrinsic-size:auto 430px;transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
+.shop-card:hover{transform:translateY(-6px);box-shadow:0 30px 46px -20px rgba(0,0,0,.78)}
+
+/* ---------- the shop ---------- */
+.shop{position:relative;width:100%;aspect-ratio:380/314;cursor:pointer;outline:none;transition:transform .4s var(--ease)}
+.shop-bg{position:absolute;inset:0;background:var(--img) center/100% 100% no-repeat}
+[data-theme="dark"] .shop-bg{filter:brightness(.8) saturate(1.06) contrast(1.05)}
+.shop::after{content:'';position:absolute;left:0;right:0;bottom:0;height:5cqw;pointer-events:none;z-index:5;background:linear-gradient(180deg,rgba(0,0,0,0),var(--pave))}
+
+/* the banner: the provider's picture, installed in the shop opening behind glass */
+.shop-win{position:absolute;z-index:2;left:var(--bx);top:var(--by);width:var(--bw);height:var(--bh);overflow:hidden;background:#222733}
+.shop-win img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;opacity:0;
+  transition:opacity .55s ease,transform .7s var(--ease);animation:shopImgSafe .01s 2.5s forwards}
+.shop-win.loaded img{opacity:1}
+.shop-win::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(0,0,0,.52) 0,rgba(0,0,0,.2) 9%,rgba(0,0,0,0) 26%),
+    linear-gradient(90deg,rgba(0,0,0,.3) 0,rgba(0,0,0,0) 7%,rgba(0,0,0,0) 93%,rgba(0,0,0,.32) 100%),
+    linear-gradient(112deg,rgba(255,255,255,0) 15%,rgba(255,255,255,.14) 23%,rgba(255,255,255,0) 31%,rgba(255,255,255,0) 54%,rgba(255,255,255,.07) 60%,rgba(255,255,255,0) 65%);
+  box-shadow:inset 0 0 0 .3cqw rgba(0,0,0,.65),inset 0 0 1.6cqw rgba(0,0,0,.4)}
+.shop-win-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 6cqw;text-align:center;font-size:4.6cqw;font-weight:600;line-height:1.2;
+  color:rgba(255,255,255,.9);text-shadow:0 .5cqw 1cqw rgba(0,0,0,.5);background:linear-gradient(135deg,var(--s1),var(--s2))}
+.shop-win:not(.loaded):not(.no-img){background:linear-gradient(110deg,#222733 30%,#343b4c 50%,#222733 70%) 0 0/220% 100%;animation:shopShine 1.3s linear infinite}
+@keyframes shopShine{to{background-position:-220% 0}}
+@keyframes shopImgSafe{to{opacity:1}}
+
+/* the signboard: a real plate with a glossy reflection and raised, reflective letters (the gig title) */
+.shop-sign{position:absolute;z-index:3;left:var(--sx);top:var(--sy);width:var(--sw);height:var(--sh);overflow:hidden;border-radius:.7cqw;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg,var(--s1),var(--s2));
+  box-shadow:inset 0 .2cqw .5cqw rgba(255,255,255,.22),inset 0 -.9cqw 1.5cqw rgba(0,0,0,.42),inset 0 0 0 .2cqw rgba(0,0,0,.55)}
+.shop-sign::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:linear-gradient(168deg,rgba(255,255,255,.3) 0,rgba(255,255,255,.08) 36%,rgba(255,255,255,0) 37%),linear-gradient(90deg,rgba(255,255,255,0) 60%,rgba(255,255,255,.07) 68%,rgba(255,255,255,0) 76%)}
+.shop-sign-tx{position:absolute;inset:0 2.4cqw;z-index:1;display:flex;align-items:center;justify-content:center;
+  color:#f8fafc;font-family:'Space Grotesk','Poppins',sans-serif;font-weight:700;letter-spacing:.005em;line-height:1.05;white-space:nowrap;
+  text-shadow:.08cqw .1cqw 0 #e6eaf1,.16cqw .2cqw 0 #c6cdd8,.24cqw .3cqw 0 #9ba4b3,.32cqw .4cqw 0 #6c7585,.4cqw .5cqw 0 #3f4553,0 1cqw 1cqw rgba(0,0,0,.55)}
+.shop-sign-tx .st{display:inline-block;max-width:100%;transform:scaleX(.95);-webkit-box-reflect:below -.1em linear-gradient(transparent 62%,rgba(255,255,255,.11))}
+/* older titles above 22 characters: smaller letters on 2-3 lines, never cut from the data */
+.shop-sign-tx.ts6,.shop-sign-tx.ts7{white-space:normal;text-align:center;overflow:hidden;letter-spacing:0}
+.shop-sign-tx.ts6{font-size:3.9cqw}.shop-sign-tx.ts7{font-size:3.3cqw}
+.shop-sign-tx.ts6 .st,.shop-sign-tx.ts7 .st{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:anywhere;-webkit-box-reflect:none}
+.shop-sign-tx.ts7 .st{-webkit-line-clamp:3;line-clamp:3}
+
+/* lantern and lamp glow at dusk (Dark mode) */
+.shop-glow{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:var(--glow);mix-blend-mode:screen;
+  background:radial-gradient(circle 12cqw at 5.4cqw 46.6cqw,rgba(255,190,100,.7),rgba(255,190,100,0) 70%),radial-gradient(circle 12cqw at 94.6cqw 46.6cqw,rgba(255,190,100,.7),rgba(255,190,100,0) 70%),
+    radial-gradient(circle 10cqw at 26.5cqw 5.5cqw,rgba(255,232,170,.6),rgba(255,232,170,0) 70%),radial-gradient(circle 10cqw at 76.5cqw 5.5cqw,rgba(255,232,170,.6),rgba(255,232,170,0) 70%)}
+
+/* "Top Rated" / "New" pennant hanging from the roof corner */
+.shop-flag{position:absolute;left:2.4cqw;top:0;z-index:7;padding:1.2cqw 2.4cqw 2cqw;font-size:3.1cqw;font-weight:700;line-height:1;color:#fff;
+  background:linear-gradient(135deg,#f59e0b,#f97316);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);box-shadow:0 1cqw 1.4cqw rgba(0,0,0,.4)}
+.shop-flag.new{background:linear-gradient(135deg,#22d3ee,#0ea5e9)}
+[data-theme="light"] .shop-flag{background:linear-gradient(135deg,#1d4ed8,#3b82f6)}
+[data-theme="light"] .shop-flag.new{background:linear-gradient(135deg,#0ea5e9,#38bdf8)}
+
+/* ---------- information card, resting on the pavement like in the reference ---------- */
+.shop-info{position:relative;z-index:6;display:flex;flex-direction:column;gap:6px;margin:-1.5cqw 3.2cqw 3.4cqw;padding:11px 13px 13px;border-radius:14px;background:var(--card);border:1px solid rgba(0,0,0,.06);box-shadow:0 14px 26px -14px rgba(0,0,0,.5)}
+.shop-meta{display:flex;align-items:center;gap:9px;cursor:pointer;min-width:0}
+.shop-av{flex:none;width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);background:var(--card)}
+.shop-who{flex:1;min-width:0}
+.shop-name{display:flex;align-items:center;gap:5px;min-width:0}
+.shop-name b{font-size:calc(13px * var(--font-scale, 1));font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shop-verified{flex:none;font-size:calc(12px * var(--font-scale, 1));color:#2f80ed}
+.shop-rate{display:flex;align-items:center;gap:4px;margin-top:1px;font-size:calc(11.5px * var(--font-scale, 1));color:var(--text-dim)}
+.shop-rate i{color:#ffb800;font-size:calc(11px * var(--font-scale, 1))}
+.shop-rate b{color:var(--text);font-weight:600}
+.shop-price{flex:none;text-align:right;line-height:1.15}
+.shop-price span{display:block;font-size:calc(10px * var(--font-scale, 1));color:var(--text-dim)}
+.shop-price b{font-size:calc(15px * var(--font-scale, 1));font-weight:700;color:var(--text)}
+.shop-loc{display:flex;align-items:center;gap:5px;font-size:calc(11.5px * var(--font-scale, 1));color:var(--text-dim);min-width:0}
+.shop-loc i{color:var(--primary-light);font-size:calc(11px * var(--font-scale, 1));flex:none}
+.shop-loc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shop-line{font-size:calc(12px * var(--font-scale, 1));color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:1.2em}
+.shop-actions{display:flex;gap:7px;margin-top:2px}
+.shop-actions button{min-height:38px;padding:0 10px;border-radius:10px;font-size:calc(12.5px * var(--font-scale, 1));display:flex;align-items:center;justify-content:center;gap:6px}
+.shop-fav,.shop-share{flex:none;width:38px}
+.shop-fav i,.shop-share i{font-size:calc(13px * var(--font-scale, 1));color:var(--text-dim);transition:color .2s,transform .2s}
+.shop-fav:hover i{color:var(--pink);transform:scale(1.18)}
+.shop-fav.active{background:rgba(236,72,153,.16);border-color:rgba(236,72,153,.55)}
+.shop-fav.active i{color:var(--pink)}
+.shop-book{flex:1;min-width:0;white-space:nowrap}
+.shop-book:disabled{opacity:.6;cursor:default;transform:none}
+.shop-actions button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- motion ---------- */
+.shop-card:has(.shop:focus-visible){outline:3px solid var(--accent);outline-offset:-3px}
+/* shops rise in as they scroll into view */
+.shop-card.rv{transition:opacity .55s var(--ease),transform .55s var(--ease),box-shadow .3s var(--ease)}
+.shop-card.rv:not(.in){opacity:0;transform:perspective(900px) translateY(20px) rotateX(-8deg) scale(.97)}
+.shop-card.rv.in{transition:opacity .4s var(--ease),transform .3s var(--ease),box-shadow .3s var(--ease)}
+
+@media (hover:hover) and (pointer:fine){
+  /* hover / keyboard focus: the shop lifts and tilts toward the cursor, the picture in the window gently zooms */
+  .shop-card:is(:hover,:has(.shop:focus-visible)){perspective:900px}
+  .shop-card:is(:hover,:has(.shop:focus-visible)) .shop{transform:scale(1.02) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+  .shop-card:hover .shop-win img{transform:scale(1.045)}
+}
+/* click: a short step toward the shop before the gig opens */
+.shop-card.entering .shop{transform:scale(1.06)!important;transition:transform .17s var(--ease)}
+.shop-card.entering .shop-win{filter:brightness(1.12)}
+.shop-card:active .shop{transform:scale(.988)}
+
+/* ---------- loading skeletons ---------- */
+.shop-card.sk{pointer-events:none}
+.sk-shop,.sk-av,.sk-l,.sk-btn{background:linear-gradient(100deg,var(--glass) 30%,rgba(255,255,255,.14) 50%,var(--glass) 70%) 0 0/220% 100%;animation:skShine 1.4s linear infinite}
+.sk-shop{aspect-ratio:380/314;width:100%}
+.sk-row{display:flex;align-items:center;gap:9px}
+.sk-av{flex:none;width:38px;height:38px;border-radius:50%}
+.sk-col{flex:1;display:flex;flex-direction:column;gap:7px}
+.sk-l{display:block;height:10px;border-radius:5px}
+.sk-l.w60{width:60%}.sk-l.w40{width:40%}.sk-l.w30{width:30%}.sk-l.w25{width:25%}
+.sk-btn{display:block;height:38px;border-radius:10px;margin-top:4px}
+@keyframes skShine{to{background-position:-220% 0}}
+
+/* ---------- reduced motion: no entrance, tilt or shimmer ---------- */
+@media (prefers-reduced-motion:reduce){
+  .shop-card,.shop-card *{transition:none!important;animation:none!important}
+  .shop-card.rv:not(.in){opacity:1;transform:none}
+  .shop-card:hover{transform:none}
+  .shop-card .shop,.shop-card .shop-win img{transform:none!important}
+  .shop-win img{opacity:1}
+}
+
+/* the grid: 4 across on desktop, 3 on laptop, 2 on tablet, 1-2 on phones */
+.gig-grid:has(.shop-card){grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr));gap:22px}
+@media (max-width:520px){.gig-grid:has(.shop-card){grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}}

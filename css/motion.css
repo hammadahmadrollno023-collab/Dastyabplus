@@ -1,0 +1,35 @@
+/* Website motion: page transitions, section reveals, premium button feedback, title counter.
+   Light by design (opacity/transform only) and fully switched off for people who prefer reduced motion. */
+
+/* page transition: every screen change fades and rises slightly */
+#mainContent.vt{animation:viewIn .38s var(--ease) backwards}
+@keyframes viewIn{from{opacity:0;transform:translateY(12px)}}
+
+/* buttons: lift on hover, press on click */
+.primary,.secondary,.cta-btn,.chip,.lp-viewall,.lp-join-a,.lp-join-b,.ga-join,.ga-login{transition:transform .18s var(--ease),box-shadow .25s var(--ease),filter .2s,background .2s,color .2s,border-color .2s}
+.primary:not(:disabled):hover,.cta-btn:hover{transform:translateY(-2px);box-shadow:0 14px 26px -12px var(--primary);filter:saturate(1.08)}
+.secondary:not(:disabled):hover,.chip:hover{transform:translateY(-1px)}
+.primary:not(:disabled):active,.secondary:not(:disabled):active,.cta-btn:active,.chip:active{transform:translateY(0) scale(.97);box-shadow:none;transition-duration:.08s}
+
+/* homepage: hero text enters, sections reveal on scroll (the .lp-rv class is added by js/app/guest.js) */
+.lp-hero-copy>*{animation:lpUp .75s var(--ease) backwards}
+.lp-hero-copy>h1{animation-delay:.05s}.lp-hero-copy>p{animation-delay:.18s}.lp-hero-copy>.lp-cta{animation-delay:.3s}
+.lp-tagline{animation:lpTag .9s var(--ease) .35s backwards}
+@keyframes lpUp{from{opacity:0;transform:translateY(18px)}}
+@keyframes lpTag{from{opacity:0;transform:rotate(-9deg) translateY(12px) scale(.94)}}
+.lp-rv{opacity:0;transform:translateY(24px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.lp-rv.in{opacity:1;transform:none}
+
+/* gig title counter (12/22) in the gig editor */
+.title-count{display:inline-block;min-width:46px;margin-right:6px;padding:1px 9px;border-radius:11px;text-align:center;font-weight:700;font-size:calc(11px * var(--font-scale, 1));background:var(--glass);color:var(--text-dim);border:1px solid var(--glass-border)}
+.title-count.ok{color:#047857;background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.4)}
+.title-count.bad{color:#be123c;background:rgba(244,63,94,.12);border-color:rgba(244,63,94,.45)}
+[data-theme="dark"] .title-count.ok{color:#34d399}
+[data-theme="dark"] .title-count.bad{color:#fb7185}
+
+@media (prefers-reduced-motion:reduce){
+  #mainContent.vt,.lp-hero-copy>*,.lp-tagline{animation:none}
+  .lp-rv{opacity:1;transform:none;transition:none}
+  .primary,.secondary,.cta-btn,.chip{transition:none}
+  .primary:not(:disabled):hover,.secondary:not(:disabled):hover,.cta-btn:hover,.chip:hover{transform:none}
+}
