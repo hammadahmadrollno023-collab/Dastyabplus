@@ -1,9 +1,6 @@
 'use strict';
-// Site root, derived from where this script was loaded (works from / and /pages/).
-const DP_ROOT = (function(){
-  const s = document.currentScript && document.currentScript.src;
-  return s ? s.replace(/\/js\/shared\/api\.js(\?.*)?$/, '') : '';
-})();
+// Uses global DP_ROOT defined in js/shared/storage.js
+if (typeof window.DP_ROOT === 'undefined') window.DP_ROOT = '';
 
 // Thin client for the PHP backend (api/index.php). All calls send the session cookie and a CSRF token.
 const api = (function(){

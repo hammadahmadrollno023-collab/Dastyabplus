@@ -188,6 +188,11 @@ window.saveGigDraft = async function(){
       skill: d.skill, city: d.city.trim(), title: d.title.trim(), description: d.description,
       thumbnail: d.thumbnail, img: d.img, price: d.price
     });
+    if (window.DP_Supabase && r && r.id) {
+      window.DP_Supabase.saveRow('services', {
+        id: r.id, skill: d.skill, city: d.city.trim(), title: d.title.trim(), description: d.description, price: d.price, status: 'available'
+      }).catch(() => {});
+    }
     if (r && r.roleChanged) LS.set('dp_active_mode', 'provider');
     await syncState();   // when the role switched to provider this also rebuilds the menus
     showToast(r.roleChanged ? '🎉 You are now a Service Provider — your gig is live!' : (r.created ? '🎉 Your gig is live!' : 'Gig updated'));

@@ -15,6 +15,17 @@ header('X-Frame-Options: DENY');
 header("Permissions-Policy: camera=(), microphone=(), geolocation=(self)");
 ini_set('display_errors', '0');
 
+if (($_GET['r'] ?? '') === '/env.js') {
+    while (ob_get_level() > 0) ob_end_clean();
+    header('Content-Type: application/javascript; charset=utf-8');
+    $envData = [
+        'SUPABASE_URL' => getenv('SUPABASE_URL') ?: 'https://eaynqpcxfhtzjeyxhego.supabase.co',
+        'SUPABASE_ANON_KEY' => getenv('SUPABASE_ANON_KEY') ?: 'sb_publishable_JrqXXvZgGsa1yln1vNii5w_F3XMQNuh',
+    ];
+    echo 'window.__ENV = ' . json_encode($envData, JSON_UNESCAPED_SLASHES) . ';';
+    exit;
+}
+
 try {
     escrow_migrate();   // silent, and a no-op once the escrow tables exist (inside try: a database problem now returns JSON instead of a PHP crash page)
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';

@@ -47,6 +47,22 @@ window.dpBoot = async function dpBoot(){
     if (!sess.user){ await GuestHome.enter(); return; }   // visitor: public homepage (private areas send them to login)
     applyBootstrap(await api.get('/bootstrap'));
   } catch(err){
+    if (window.DP_Supabase) {
+      try {
+        const fb = await window.DP_Supabase.loadFallbackBootstrap();
+        const offlineUser = LS.get('dp_offline_user', null);
+        state.services = fb.services || [];
+        state.bookings = fb.bookings || [];
+        if (offlineUser) {
+          state.session = offlineUser;
+          enterApp(state.session);
+          showToast('Offline fallback active (' + fb.source + ')', 'info');
+          return;
+        }
+        await GuestHome.enter();
+        return;
+      } catch(e2) {}
+    }
     $('app').style.display = 'none';
     document.body.insertAdjacentHTML('beforeend', '<div class="screen" id="bootError">' + serverHelpHTML(err) + '</div>');
     return;

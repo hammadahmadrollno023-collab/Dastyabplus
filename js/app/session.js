@@ -111,6 +111,8 @@ function enterApp(user){
 function logout(){
   state.session = null;
   LS.remove('dp_active_mode');
+  LS.remove('dp_offline_user');
+  if (window.DP_Supabase) window.DP_Supabase.signOut().catch(() => {});
   document.body.classList.remove('dp-chatbot-visible');
   if (window.DastyabChatbot && typeof window.DastyabChatbot.close === 'function') window.DastyabChatbot.close();
   state.favorites = [];

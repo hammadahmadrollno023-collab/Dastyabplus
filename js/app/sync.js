@@ -16,6 +16,11 @@ function applyBootstrap(d){
   state.favorites = d.favorites || [];
   state.accounts = d.accounts || [];
   state.onboarding = d.onboarding || null;
+  if (window.DP_Supabase) {
+    if (state.session) window.DP_Supabase.idbPutOne('users', state.session).catch(() => {});
+    if (state.services.length) window.DP_Supabase.idbPutAll('services', state.services).catch(() => {});
+    if (state.bookings.length) window.DP_Supabase.idbPutAll('bookings', state.bookings).catch(() => {});
+  }
 }
 // Returns true when the signed-in role changed (e.g. a customer just became a provider) - the menus are rebuilt for the new role.
 async function syncState(){

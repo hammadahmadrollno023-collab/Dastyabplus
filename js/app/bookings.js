@@ -52,6 +52,12 @@ window.confirmBooking = async function(){
   let res;
   try {
     res = await api.post('/bookings/create', { serviceId: s.id, date, address: addr, notes: $('bookNotes').value.trim(), urgent: !!state.urgent });
+    if (window.DP_Supabase && res && res.id) {
+      window.DP_Supabase.saveRow('bookings', {
+        id: res.id, service_id: s.id, skill: s.skill, price: s.price, total, urgent: state.urgent ? 1 : 0,
+        booking_date: date, address: addr, notes: $('bookNotes').value.trim(), status: 'pending', payment_status: 'unpaid'
+      }).catch(() => {});
+    }
     await syncState();
   } catch(err){ return showToast(err.message || 'Could not save booking', true); }
   window.closeModal('bookingModal');
