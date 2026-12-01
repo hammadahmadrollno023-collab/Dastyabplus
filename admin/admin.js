@@ -357,7 +357,7 @@ function loginView(msg = '') {
     btn.textContent = 'Authenticating…';
     try {
       const d = await api('POST', '/login', Object.fromEntries(new FormData(e.target)));
-      me = d.admin;
+     me = d.user;
       showToast('Welcome back, ' + me.name);
       go();
     } catch (x) {
