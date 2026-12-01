@@ -354,6 +354,8 @@
     anonKey: SUPABASE_ANON_KEY,
     client,
     loadTable,
+    saveRow,
+    getRow,
     queryEq,
     insertRow,
     updateRow,
