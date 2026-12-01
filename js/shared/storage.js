@@ -5,7 +5,10 @@ window.DP_ROOT = (function(){
   return s ? s.replace(/\/js\/shared\/storage\.js(\?.*)?$/, '') : '';
 })();
 var DP_ROOT = window.DP_ROOT;
-const $ = id => document.getElementById(id);
+const $ = id => {
+  if (typeof id === 'string' && (id.startsWith('#') || id.startsWith('.') || id.includes(' '))) return document.querySelector(id);
+  return document.getElementById(id);
+};
 const LS = {
   get(k,d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
   set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ console.warn('[LS.set]', k, e); return false; } },
