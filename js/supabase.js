@@ -331,6 +331,23 @@
     }
     return null;
   }
+    async function saveRow(table, record, maybeRecord) {
+    // Book Service kabhi saveRow('bookings', data) bhejta hai,
+    // kabhi saveRow('bookings', id, data) bhejta hai - dono handle kar liye
+    let data = record;
+    if (maybeRecord) {
+      data = Object.assign({}, maybeRecord, { id: record });
+    }
+    if (data && data.id != null && data.id !== '') {
+      return await updateRow(table, data.id, data);
+    }
+    return await insertRow(table, data);
+  }
+
+  async function getRow(table, id) {
+    const all = await loadTable(table);
+    return (all.data || []).find(r => String(r.id) === String(id)) || null;
+  }
 
   window.DP_Supabase = {
     url: SUPABASE_URL,
