@@ -1,5 +1,4 @@
 'use strict';
-const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // H`...` escapes every interpolated value; nested H results are trusted, arrays are joined.
 const H = (s, ...v) => ({ r: s.reduce((o, x, i) => o + x + (i < v.length ? [].concat(v[i] ?? '').map(y => y && y.r !== undefined ? y.r : esc(y)).join('') : ''), '') });
@@ -1287,8 +1286,8 @@ window.addEventListener('hashchange', () => {
   try {
     const res = await api('GET', '/session');
     if (res.site_name) platformName = res.site_name;
-    if (res.admin) {
-      me = res.admin;
+        if (res.user) {
+      me = res.user;
       go();
     } else {
       loginView();
