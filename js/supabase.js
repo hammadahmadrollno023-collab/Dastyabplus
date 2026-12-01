@@ -262,7 +262,10 @@
 
     if (client) {
       try {
-        const { data, error } = await client.auth.signInWithPassword({ email: cleanEmail, password });
+        const { data, error } = await client.auth.signInWithPassword({
+    email: cleanEmail,
+    password: password
+});
         if (error) {
           if (!/fetch|network/i.test(error.message)) {
             throw new Error(error.message || 'Wrong email or password.');
