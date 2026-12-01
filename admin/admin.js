@@ -66,27 +66,43 @@ async function api(m, p, b) {
     SB.loadTable('transactions', 'id'),
     SB.loadTable('categories', 'id')
   ]);
-  const uMap = {}; usersRes.data.forEach(x => { uMap[String(x.id)] = x; });
-  const bMap = {}; bksRes.data.forEach(x => { bMap[String(x.id)] = x; });
+  const uMap = {}; (usersRes.data || []).forEach(x => { uMap[String(x.id)] = x; });
+  const bMap = {}; (bksRes.data || []).forEach(x => { bMap[String(x.id)] = x; });
 
-  if (routePath === '/dashboard') {
-    const rev = epsRes.data.filter(e => e.status === 'released').reduce((s, e) => s + Number(e.amount || 0), 0);
+  if (routePath === '/dashboard' || routePath === '/stats') {
+    const rev = (epsRes.data || []).filter(e => e.status === 'released').reduce((s, e) => s + Number(e.amount || 0), 0);
+    const byStatusMap = {};
+    (bksRes.data || []).forEach(b => { byStatusMap[b.status || 'pending'] = (byStatusMap[b.status || 'pending'] || 0) + 1; });
+    const byStatus = Object.keys(byStatusMap).map(k => ({ status: k, n: byStatusMap[k] }));
+    const recent = (bksRes.data || []).slice(0, 8).map(b => ({ k: 'booking', t: (b.skill || 'Booking') + ' #' + b.id, ts: b.created_at }));
     return {
       stats: {
-        users: usersRes.data.filter(u => u.role === 'user').length,
-        providers: provsRes.data.length || usersRes.data.filter(u => u.role === 'provider').length,
-        gigs: svcsRes.data.length,
-        bookings: bksRes.data.length,
+        users: (usersRes.data || []).filter(u => u.role === 'user').length,
+        providers: (provsRes.data || []).length || (usersRes.data || []).filter(u => u.role === 'provider').length,
+        gigs: (svcsRes.data || []).length,
+        bookings: (bksRes.data || []).length,
         revenue: rev,
-        pendingBookings: bksRes.data.filter(x => x.status === 'pending').length
+        pendingBookings: (bksRes.data || []).filter(x => x.status === 'pending').length
       },
-      recentBookings: bksRes.data.slice(0, 8),
+      // FIX: dashboard() expects these fields
+      users: (usersRes.data || []).filter(u => u.role === 'user').length,
+      providers: (provsRes.data || []).length || (usersRes.data || []).filter(u => u.role === 'provider').length,
+      gigs: (svcsRes.data || []).length,
+      published: (svcsRes.data || []).filter(s => s.status === 'available').length,
+      categories: (catsRes.data || []).length,
+      orders: (bksRes.data || []).length,
+      sales: { booked: (bksRes.data || []).reduce((s, b) => s + Number(b.total || b.price || 0), 0), settled: rev },
+      days: [],
+      byStatus,
+      recent,
+      recentBookings: (bksRes.data || []).slice(0, 8),
       chart: []
     };
   }
 
   if (routePath === '/categories') {
-    return { items: catsRes.data, total: catsRes.data.length, page: 1, pages: 1 };
+    // FIX: items -> rows (table expects d.rows)
+    return { rows: catsRes.data || [], total: (catsRes.data || []).length, page: 1, pages: 1, per: 20 };
   }
   if (routePath === '/categories/save') {
     const now = Math.floor(Date.now() / 1000);
@@ -101,11 +117,12 @@ async function api(m, p, b) {
 
   if (routePath === '/users' || routePath === '/providers') {
     const isProvRoute = routePath === '/providers';
-    const pMap = {}; provsRes.data.forEach(x => { pMap[String(x.user_id)] = x; });
-    const list = usersRes.data
+    const pMap = {}; (provsRes.data || []).forEach(x => { pMap[String(x.user_id)] = x; });
+    const list = (usersRes.data || [])
       .filter(u => isProvRoute ? (u.role === 'provider' || !!pMap[String(u.id)]) : u.role !== 'admin')
       .map(u => Object.assign({}, u, pMap[String(u.id)] || {}));
-    return { items: list, total: list.length, page: 1, pages: 1 };
+    // FIX: items -> rows
+    return { rows: list, total: list.length, page: 1, pages: 1, per: 20 };
   }
   if (routePath === '/users/status') {
     await SB.updateRow('users', body.id, { status: body.status });
@@ -113,8 +130,9 @@ async function api(m, p, b) {
   }
 
   if (routePath === '/gigs') {
-    const list = svcsRes.data.map(s => Object.assign({}, s, { owner_name: (uMap[String(s.owner_id)] || {}).name || 'Provider' }));
-    return { items: list, total: list.length, page: 1, pages: 1 };
+    const list = (svcsRes.data || []).map(s => Object.assign({}, s, { owner_name: (uMap[String(s.owner_id)] || {}).name || 'Provider' }));
+    // FIX: items -> rows
+    return { rows: list, total: list.length, page: 1, pages: 1, per: 20 };
   }
   if (routePath === '/gigs/status') {
     await SB.updateRow('services', body.id, { status: body.status });
@@ -122,11 +140,12 @@ async function api(m, p, b) {
   }
 
   if (routePath === '/bookings') {
-    const list = bksRes.data.map(bk => Object.assign({}, bk, {
+    const list = (bksRes.data || []).map(bk => Object.assign({}, bk, {
       customer_name: (uMap[String(bk.customer_id)] || {}).name || 'Customer',
       provider_name: (uMap[String(bk.provider_id)] || {}).name || 'Provider'
     }));
-    return { items: list, total: list.length, page: 1, pages: 1 };
+    // FIX: items -> rows
+    return { rows: list, total: list.length, page: 1, pages: 1, per: 20 };
   }
   if (routePath === '/bookings/complete') {
     await SB.updateRow('bookings', body.id, { status: 'completed', completed_at: Math.floor(Date.now() / 1000) });
@@ -138,18 +157,19 @@ async function api(m, p, b) {
   }
 
   if (routePath === '/transactions') {
-    const list = txsRes.data.map(t => Object.assign({}, t, { user_name: (uMap[String(t.user_id)] || {}).name || '' }));
-    return { items: list, total: list.length, page: 1, pages: 1 };
+    const list = (txsRes.data || []).map(t => Object.assign({}, t, { user_name: (uMap[String(t.user_id)] || {}).name || '' }));
+    // FIX: items -> rows
+    return { rows: list, total: list.length, page: 1, pages: 1, per: 20, summary: {} };
   }
 
   if (routePath === '/payments') {
     const stFilter = params.get('status') || '';
     const search = (params.get('q') || '').toLowerCase();
-    const formatted = epsRes.data.map(ep => {
+    const formatted = (epsRes.data || []).map(ep => {
       const payer = uMap[String(ep.payer_id)] || {};
       const prov = uMap[String(ep.provider_id)] || {};
       const bk = bMap[String(ep.booking_id)] || {};
-      const hasDispute = dispsRes.data.some(d => String(d.booking_id) === String(ep.booking_id) && d.status === 'open');
+      const hasDispute = (dispsRes.data || []).some(d => String(d.booking_id) === String(ep.booking_id) && d.status === 'open');
       return {
         id: ep.id, orderId: ep.booking_id, payerName: payer.name || '', payerEmail: payer.email || '',
         providerName: prov.name || '', providerEmail: prov.email || '', skill: bk.skill || '', bookingDate: bk.booking_date || '',
@@ -165,25 +185,25 @@ async function api(m, p, b) {
       (!stFilter || p.status === stFilter) &&
       (!search || p.payerName.toLowerCase().includes(search) || p.providerName.toLowerCase().includes(search) || String(p.orderId).includes(search) || p.transactionId.toLowerCase().includes(search))
     );
-    const sum = fn => epsRes.data.filter(fn).reduce((s, e) => s + Number(e.amount || 0), 0);
+    const sum = fn => (epsRes.data || []).filter(fn).reduce((s, e) => s + Number(e.amount || 0), 0);
     return {
       payments: filtered, total: filtered.length, page: 1, pages: 1,
       totals: {
         held: sum(e => ['in_escrow', 'delivered', 'on_hold', 'refund_pending'].includes(e.status)),
         released: sum(e => e.status === 'released'),
-        commission: epsRes.data.filter(e => e.status === 'released').reduce((s, e) => s + Number(e.commission_amt || 0), 0),
-        provider_share: epsRes.data.filter(e => e.status === 'released').reduce((s, e) => s + Number(e.provider_share || 0), 0),
+        commission: (epsRes.data || []).filter(e => e.status === 'released').reduce((s, e) => s + Number(e.commission_amt || 0), 0),
+        provider_share: (epsRes.data || []).filter(e => e.status === 'released').reduce((s, e) => s + Number(e.provider_share || 0), 0),
         refunded: sum(e => e.status === 'refunded'),
         refund_pending: sum(e => e.status === 'refund_pending'),
-        successful_count: epsRes.data.filter(e => ['in_escrow', 'delivered', 'released'].includes(e.status)).length,
-        failed_count: epsRes.data.filter(e => e.status === 'failed').length
+        successful_count: (epsRes.data || []).filter(e => ['in_escrow', 'delivered', 'released'].includes(e.status)).length,
+        failed_count: (epsRes.data || []).filter(e => e.status === 'failed').length
       }
     };
   }
 
   if (routePath === '/payments/detail') {
     const id = Number(params.get('id') || 0);
-    const ep = epsRes.data.find(e => Number(e.id) === id);
+    const ep = (epsRes.data || []).find(e => Number(e.id) === id);
     if (!ep) throw new Error('Payment not found.');
     const payer = uMap[String(ep.payer_id)] || {};
     const prov = uMap[String(ep.provider_id)] || {};
@@ -196,13 +216,13 @@ async function api(m, p, b) {
         providerShare: Number(ep.provider_share || 0), method: ep.payment_method, paymentRef: ep.payment_ref || ep.transaction_id || '',
         status: ep.status, holdReason: ep.hold_reason || '', paidAt: ep.paid_at, deliveredAt: ep.delivered_at, releasedAt: ep.released_at, refundedAt: ep.refunded_at
       },
-      disputes: dispsRes.data.filter(d => String(d.booking_id) === String(ep.booking_id)).map(d => Object.assign({}, d, { raised_by_name: (uMap[String(d.raised_by)] || {}).name || 'User' })),
-      transactions: txsRes.data.filter(t => String(t.booking_id) === String(ep.booking_id))
+      disputes: (dispsRes.data || []).filter(d => String(d.booking_id) === String(ep.booking_id)).map(d => Object.assign({}, d, { raised_by_name: (uMap[String(d.raised_by)] || {}).name || 'User' })),
+      transactions: (txsRes.data || []).filter(t => String(t.booking_id) === String(ep.booking_id))
     };
   }
 
   if (routePath === '/payments/release') {
-    const ep = epsRes.data.find(e => Number(e.id) === Number(body.id));
+    const ep = (epsRes.data || []).find(e => Number(e.id) === Number(body.id));
     if (!ep) throw new Error('Payment not found.');
     const now = Math.floor(Date.now() / 1000);
     await SB.updateRow('escrow_payments', ep.id, { status: 'released', released_at: now, hold_reason: body.note || 'Released by admin' });
@@ -221,7 +241,7 @@ async function api(m, p, b) {
 
   if (routePath === '/payments/hold') {
     const now = Math.floor(Date.now() / 1000);
-    const ep = epsRes.data.find(e => Number(e.id) === Number(body.id));
+    const ep = (epsRes.data || []).find(e => Number(e.id) === Number(body.id));
     if (!ep) throw new Error('Payment not found.');
     await SB.updateRow('escrow_payments', ep.id, { status: 'on_hold', held_at: now, hold_reason: body.reason });
     await SB.updateRow('bookings', ep.booking_id, { payment_status: 'on_hold' });
@@ -230,7 +250,7 @@ async function api(m, p, b) {
 
   if (routePath === '/payments/refund') {
     const now = Math.floor(Date.now() / 1000);
-    const ep = epsRes.data.find(e => Number(e.id) === Number(body.id));
+    const ep = (epsRes.data || []).find(e => Number(e.id) === Number(body.id));
     if (!ep) throw new Error('Payment not found.');
     await SB.updateRow('escrow_payments', ep.id, { status: 'refunded', refunded_at: now, hold_reason: body.reason });
     await SB.updateRow('bookings', ep.booking_id, { status: 'cancelled', payment_status: 'refunded', cancel_reason: body.reason, refund_amount: ep.amount, cancelled_at: now });
@@ -238,7 +258,7 @@ async function api(m, p, b) {
   }
 
   if (routePath === '/payments/refund-reject') {
-    const ep = epsRes.data.find(e => Number(e.id) === Number(body.id));
+    const ep = (epsRes.data || []).find(e => Number(e.id) === Number(body.id));
     if (!ep) throw new Error('Payment not found.');
     const restore = ep.delivered_at ? 'delivered' : 'in_escrow';
     await SB.updateRow('escrow_payments', ep.id, { status: restore, refund_rejected_reason: body.reason });
@@ -247,7 +267,7 @@ async function api(m, p, b) {
   }
 
   if (routePath === '/disputes') {
-    const list = dispsRes.data.map(d => Object.assign({}, d, {
+    const list = (dispsRes.data || []).map(d => Object.assign({}, d, {
       raised_by_name: (uMap[String(d.raised_by)] || {}).name || 'User',
       skill: (bMap[String(d.booking_id)] || {}).skill || ''
     }));
@@ -255,7 +275,7 @@ async function api(m, p, b) {
   }
 
   if (routePath === '/withdrawals') {
-    const list = wdsRes.data.map(w => Object.assign({}, w, {
+    const list = (wdsRes.data || []).map(w => Object.assign({}, w, {
       provider_name: (uMap[String(w.provider_id)] || {}).name || 'Provider',
       provider_email: (uMap[String(w.provider_id)] || {}).email || ''
     }));
@@ -479,12 +499,12 @@ const L = {
   categories: {
     path: () => '/categories?q=' + enc(q) + '&page=' + pg,
     bar: () => can('cat.w') ? H`<button class="pri-btn" data-a="cat-new">+ Add Category</button>` : '',
-    table: d => table(['Name', 'Description', 'Status', 'Gigs', 'Actions'], d.rows.map(c => H`
+    table: d => table(['Name', 'Description', 'Status', 'Gigs', 'Actions'], (d.rows || []).map(c => H`
       <tr>
         <td><b>${c.name}</b></td>
         <td class="desc-cell">${c.description || '—'}</td>
         <td>${tag(c.status, c.status === 'hidden' ? 'bad' : 'ok')}</td>
-        <td>${c.gigs}</td>
+        <td>${c.gigs ?? '—'}</td>
         <td class="act">${can('cat.w') ? [btn('cat-edit', c.id, 'Edit'), btn('cat-del', c.id, 'Delete', 'danger')] : ''}</td>
       </tr>
     `))
@@ -492,7 +512,7 @@ const L = {
   users: {
     path: () => '/users?role=user&q=' + enc(q) + '&page=' + pg,
     bar: () => can('user.w') ? H`<button class="pri-btn" data-a="user-new">+ Add Customer</button>` : '',
-    table: d => table(['Customer Name', 'Email', 'Phone', 'City', 'Status', 'Joined', 'Actions'], d.rows.map(u => H`
+    table: d => table(['Customer Name', 'Email', 'Phone', 'City', 'Status', 'Joined', 'Actions'], (d.rows || []).map(u => H`
       <tr>
         <td><b>${u.name}</b></td>
         <td>${u.email}</td>
@@ -514,7 +534,7 @@ const L = {
   providers: {
     path: () => '/users?role=provider&q=' + enc(q) + '&page=' + pg,
     bar: () => can('user.w') ? H`<button class="pri-btn" data-a="user-new"><i class="fas fa-plus"></i> Add Provider</button>` : '',
-    table: d => table(['Provider Name', 'Contact & CNIC', 'Experience', 'KYC Photos', 'Status', 'Joined', 'Actions'], d.rows.map(u => H`
+    table: d => table(['Provider Name', 'Contact & CNIC', 'Experience', 'KYC Photos', 'Status', 'Joined', 'Actions'], (d.rows || []).map(u => H`
       <tr>
         <td><b>${u.name}</b><div class="sub-text">${u.email}</div></td>
         <td>
@@ -555,7 +575,7 @@ const L = {
       </select>
       ${can('gig.w') ? H`<button class="pri-btn" data-a="gig-new"><i class="fas fa-plus"></i> Add Service (Gig)</button>` : ''}
     `,
-    table: d => table(['Title', 'Owner', 'Service Skill', 'Category', 'City', 'Price', 'Status', 'Actions'], d.rows.map(g => H`
+    table: d => table(['Title', 'Owner', 'Service Skill', 'Category', 'City', 'Price', 'Status', 'Actions'], (d.rows || []).map(g => H`
       <tr>
         <td><b>${g.title}</b></td>
         <td>${g.owner}</td>
@@ -582,7 +602,7 @@ const L = {
         <option value="cancelled" ${flt==='cancelled'?'selected':''}>Cancelled</option>
       </select>
     `,
-    table: d => table(['ID', 'Service / Date', 'Customer', 'Provider', 'Amount', 'Status', 'Actions'], d.rows.map(b => H`
+    table: d => table(['ID', 'Service / Date', 'Customer', 'Provider', 'Amount', 'Status', 'Actions'], (d.rows || []).map(b => H`
       <tr>
         <td>#${b.id}</td>
         <td>
@@ -641,7 +661,7 @@ const L = {
             <b class="stat-num">${money(s.refunds)}</b>
           </div>
         </div>
-        ${table(['Ref #', 'Booking', 'Party / User', 'Type', 'Amount', 'Status', 'Method', 'Date', 'Notes'], d.rows.map(t => H`
+        ${table(['Ref #', 'Booking', 'Party / User', 'Type', 'Amount', 'Status', 'Method', 'Date', 'Notes'], (d.rows || []).map(t => H`
           <tr>
             <td><code>${t.reference || '#' + t.id}</code></td>
             <td>${t.booking_id ? H`<a href="#/bookings" style="color:var(--accent);">#${t.booking_id}</a>` : '—'}</td>
@@ -663,7 +683,7 @@ const L = {
   audit: {
     path: () => '/audit?q=' + enc(q) + '&page=' + pg,
     bar: () => '',
-    table: d => table(['Timestamp', 'Admin', 'Action', 'Target', 'Details', 'IP Address'], d.rows.map(a => H`
+    table: d => table(['Timestamp', 'Admin', 'Action', 'Target', 'Details', 'IP Address'], (d.rows || []).map(a => H`
       <tr>
         <td>${when(a.created_at)}</td>
         <td><b>${a.admin_email}</b></td>
@@ -689,7 +709,7 @@ async function refresh() {
       <div class="pager">
         <button class="sec-btn" data-a="pg" data-d="-1" ${d.page <= 1 ? 'disabled' : ''}>? Previous</button>
         <span class="pager-info">Page <b>${d.page}</b> of <b>${Math.ceil((d.total || 0) / (d.per || 20)) || 1}</b> (${d.total} items)</span>
-        <button class="sec-btn" data-a="pg" data-d="1" ${d.page * d.per >= d.total ? 'disabled' : ''}>Next ?</button>
+        <button class="sec-btn" data-a="pg" data-d="1" ${d.page * (d.per || 20) >= d.total ? 'disabled' : ''}>Next ?</button>
       </div>
     `.r;
   } catch (x) {
@@ -844,7 +864,7 @@ async function settingsView() {
 async function dashboard() {
   try {
     const s = await api('GET', '/stats');
-    const mx = Math.max(1, ...s.days.map(d => d.n));
+    const mx = Math.max(1, ...(s.days || []).map(d => d.n));
     const card = (t, n, sub) => H`
       <div class="stat-card">
         <span class="stat-title">${t}</span>
@@ -870,7 +890,7 @@ async function dashboard() {
         <div class="panel">
           <div class="panel-head"><b>Orders Trend (Last 14 Days)</b></div>
           <div class="bars-chart">
-            ${s.days.map(d => H`
+            ${(s.days || []).map(d => H`
               <div class="bar-col" title="${d.n} bookings, ${money(d.s)}">
                 <div class="bar-fill" style="height:${Math.round(d.n / mx * 100)}%;"></div>
                 <span class="bar-lbl">${d.d}</span>
@@ -881,7 +901,7 @@ async function dashboard() {
         <div class="panel">
           <div class="panel-head"><b>Bookings by Status</b></div>
           <div class="status-list">
-            ${s.byStatus.map(x => H`
+            ${(s.byStatus || []).map(x => H`
               <div class="status-row">
                 <span class="status-name">${tag(x.status, x.status === 'completed' ? 'ok' : x.status === 'cancelled' ? 'bad' : 'info')}</span>
                 <b class="status-count">${x.n} orders</b>
@@ -893,7 +913,7 @@ async function dashboard() {
       <div class="panel" style="margin-top:20px;">
         <div class="panel-head"><b>Recent Platform Activity</b></div>
         <div class="activity-feed">
-          ${s.recent.map(x => H`
+          ${(s.recent || []).map(x => H`
             <div class="activity-item">
               <span class="activity-desc">New ${x.k}: <b>${x.t}</b></span>
               <span class="activity-time">${when(x.ts)}</span>
@@ -962,7 +982,7 @@ const A = {
   'cat-new': () => catForm({}),
   'cat-edit': d => catForm(items[d.id]),
   'cat-del': d => modal('Delete Category', H`
-    <p>Are you sure you want to delete <b>"${items[d.id].name}"</b>? (${items[d.id].gigs} gigs currently use this category).</p>
+    <p>Are you sure you want to delete <b>"${items[d.id].name}"</b>? (${items[d.id].gigs ?? 0} gigs currently use this category).</p>
     ${sel('Reassign existing gigs to', 'moveTo', [['', 'Leave Uncategorised']].concat(Object.values(items).filter(c => c.id != d.id).map(c => [c.id, c.name])))}
   `, async f => {
     await api('POST', '/categories/delete', { id: +d.id, moveTo: f.moveTo });
@@ -1296,4 +1316,3 @@ window.addEventListener('hashchange', () => {
     loginView();
   }
 })();
-
